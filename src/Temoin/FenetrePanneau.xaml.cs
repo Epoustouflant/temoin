@@ -203,8 +203,9 @@ public partial class FenetrePanneau : Window
             _ => "Doux",
         });
         LigneMiseAJour.ToolTip = d.Texte;
-        BoutonMiseAJour.Visibility = d.Bouton is null ? Visibility.Collapsed : Visibility.Visible;
-        BoutonMiseAJour.Content = d.Bouton;
+        // Occupé : bouton caché mais gardé, avec son texte, pour que la ligne garde sa hauteur.
+        BoutonMiseAJour.Visibility = d.Bouton is null ? Visibility.Hidden : Visibility.Visible;
+        if (d.Bouton is not null) BoutonMiseAJour.Content = d.Bouton;
     }
 
     private void MiseAJour_Clic(object sender, RoutedEventArgs e) => MiseAJourDemandee?.Invoke();
