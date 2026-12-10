@@ -1,5 +1,6 @@
-# Construit Temoin.exe et le publie à chaque push sur main : l'app le propose ensuite en mise à jour
-# (menu de l'icône). Version 0.1.N : majeure et mineure de src/Temoin/Temoin.csproj, N = numéro du run.
+# Construit Temoin.exe et son installeur, et les publie à chaque push sur main : l'app propose ensuite
+# l'exe en mise à jour (menu de l'icône). Version 0.1.N : majeure et mineure de
+# src/Temoin/Temoin.csproj, N = numéro du run.
 name: Construire et publier
 
 on:
@@ -20,10 +21,10 @@ jobs:
   construire:
     # L'exe WPF se compile sous Linux (EnableWindowsTargeting), comme sur leo-server.
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
 
       - uses: actions/setup-dotnet@v5
         with:
@@ -33,27 +34,73 @@ jobs:
         run: dotnet test -c Release
 
       - name: Version
+        id: version
         run: |
           base=$(grep -oP '(?<=<Version>)\d+\.\d+' src/Temoin/Temoin.csproj)
-          echo "VERSION=$base.${{ github.run_number }}" >> "$GITHUB_ENV"
+          echo "version=$base.${{ github.run_number }}" >> "$GITHUB_OUTPUT"
 
       - name: Exe
-        run: dotnet publish src/Temoin -c Release -o publi -p:Version=$VERSION
+        run: dotnet publish src/Temoin -c Release -o publi -p:Version=${{ steps.version.outputs.version }}
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Temoin-${{ env.VERSION }}
+          name: exe
           path: publi/Temoin.exe
 
+  installeur:
+    # Inno Setup ne tourne que sous Windows.
+    needs: construire
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: exe
+          path: publi
+
+      - name: Installeur
+        shell: pwsh
+        run: |
+          $iscc = Get-ChildItem "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $iscc) {
+            choco install innosetup -y --no-progress
+            $iscc = Get-Item "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          }
+          & $iscc.FullName "/DVersion=${{ needs.construire.outputs.version }}" "/DExe=$PWD\publi" installeur\Temoin.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installeur
+          path: publi/Temoin-installation.exe
+
+  publier:
+    needs: [construire, installeur]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.construire.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: publi
+          merge-multiple: true
+
       - name: Publication GitHub
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           precedente=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)
           {
+            echo "Première installation : Temoin-installation.exe. Ensuite, Témoin se met à jour depuis le menu de son icône."
+            echo
             echo "Changements :"
             git log --no-merges --pretty='- %s' ${precedente:+$precedente..}HEAD | head -50
           } > notes.md
-          gh release create "v$VERSION" publi/Temoin.exe \
+          gh release create "v$VERSION" publi/Temoin.exe publi/Temoin-installation.exe \
             --target "$GITHUB_SHA" --title "Témoin $VERSION" --notes-file notes.md
