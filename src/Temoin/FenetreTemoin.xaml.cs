@@ -37,6 +37,9 @@ public partial class FenetreTemoin : Window
         Redessiner();
     }
 
+    /// <summary>Au-dessus du voile de placement, sans prendre le focus.</summary>
+    public void MettreAuDessus() => Natif.MettreAuDessus(new WindowInteropHelper(this).Handle);
+
     public void Redessiner()
     {
         if (_reglages.Affichage == Affichage.Masque)
