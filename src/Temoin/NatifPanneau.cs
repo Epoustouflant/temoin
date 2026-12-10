@@ -74,49 +74,4 @@ internal static partial class Natif
     public static (long? Libres, int Erreur) PlaceLibre(string dossier) =>
         GetDiskFreeSpaceEx(dossier.EndsWith('\\') ? dossier : dossier + "\\", out var libres, out _, out _)
             ? ((long)libres, 0) : (null, Marshal.GetLastPInvokeError());
-
-    // Flou derrière la fenêtre (API non documentée mais stable depuis Windows 10).
-    private enum Accent { Desactive = 0, FlouDerriere = 3 }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct EtatAccent
-    {
-        public Accent Etat;
-        public int Drapeaux;
-        public uint Couleur;
-        public int Animation;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct DonneesComposition
-    {
-        public int Attribut;
-        public nint Donnees;
-        public int Taille;
-    }
-
-    [DllImport("user32.dll")]
-    private static extern int SetWindowCompositionAttribute(nint hwnd, ref DonneesComposition donnees);
-
-    /// <summary>Floute ce qui est derrière la fenêtre (le jeu, derrière le panneau).</summary>
-    [LibraryImport("gdi32.dll")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    public static partial bool DeleteObject(nint objet);
-
-    public static void FlouterDerriere(nint hwnd)
-    {
-        var accent = new EtatAccent { Etat = Accent.FlouDerriere };
-        var taille = Marshal.SizeOf(accent);
-        var ptr = Marshal.AllocHGlobal(taille);
-        try
-        {
-            Marshal.StructureToPtr(accent, ptr, false);
-            var donnees = new DonneesComposition { Attribut = 19, Donnees = ptr, Taille = taille }; // WCA_ACCENT_POLICY
-            SetWindowCompositionAttribute(hwnd, ref donnees);
-        }
-        finally
-        {
-            Marshal.FreeHGlobal(ptr);
-        }
-    }
 }

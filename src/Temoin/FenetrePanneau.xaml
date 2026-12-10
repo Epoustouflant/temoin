@@ -98,14 +98,8 @@
   </Window.Resources>
 
   <Grid>
-    <!-- Le jeu flouté comme la maquette (blur 3px) : l'écran capturé à l'ouverture, débordant un peu
-         pour que le flou ne s'éclaircisse pas sur les bords. -->
-    <Image x:Name="Fond" Stretch="Fill" Margin="-24" IsHitTestVisible="False">
-      <Image.Effect>
-        <BlurEffect Radius="12" KernelType="Gaussian" RenderingBias="Quality"/>
-      </Image.Effect>
-    </Image>
-    <!-- Voile : le jeu assombri. Un clic le ferme. -->
+    <!-- Voile : le jeu assombri, sans flou, pour qu'il reste en direct derrière le panneau (le flou de
+         Windows est trop fort, une capture floutée fige le jeu : choix de Léo, 2026-12-10). Un clic le ferme. -->
     <Rectangle x:Name="Voile" Fill="#94080A0E" MouseLeftButtonDown="Voile_Clic"/>
 
     <Border Width="760" HorizontalAlignment="Center" VerticalAlignment="Center"
@@ -223,7 +217,16 @@
           </StackPanel>
         </Grid>
 
-        <Rectangle Height="1" Fill="{StaticResource Filet}" Margin="0,28,0,14"/>
+        <!-- Mise à jour de Témoin (planche panneau3, hors de la maquette panneau2). -->
+        <DockPanel Margin="0,22,0,0">
+          <Button x:Name="BoutonMiseAJour" DockPanel.Dock="Right" Style="{StaticResource Bouton}" Content="Vérifier"
+                  Click="MiseAJour_Clic"/>
+          <TextBlock x:Name="VersionTemoin" FontSize="15" VerticalAlignment="Center" Margin="0,0,12,0" Text="Témoin 0.1.4"/>
+          <TextBlock x:Name="LigneMiseAJour" FontSize="14" VerticalAlignment="Center" Margin="0,0,12,0"
+                     TextTrimming="CharacterEllipsis" Typography.NumeralAlignment="Tabular" Text="à jour"/>
+        </DockPanel>
+
+        <Rectangle Height="1" Fill="{StaticResource Filet}" Margin="0,20,0,14"/>
         <StackPanel Orientation="Horizontal">
           <StackPanel.Resources>
             <Style TargetType="TextBlock">

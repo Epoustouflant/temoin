@@ -10,7 +10,8 @@ namespace Temoin;
 
 /// <summary>
 /// Mise à jour depuis les publications GitHub du dépôt : vérifiée une minute après le lancement puis
-/// chaque jour, et à la demande par le menu de l'icône. Rien ne s'installe seul : Léo choisit le moment.
+/// chaque jour, et à la demande depuis le panneau (Alt+Z), qui montre la version et propose
+/// l'installation. Rien ne s'installe seul : Léo choisit le moment.
 /// </summary>
 public partial class App
 {
@@ -18,11 +19,15 @@ public partial class App
     private const string ArgumentApresMiseAJour = "--apres-mise-a-jour";
 
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromMinutes(5) };
-    private Forms.ToolStripMenuItem _itemMiseAJour = null!;
     private DispatcherTimer _minuterieMiseAJour = null!;
     private VersionPubliee? _disponible;
     private Version? _versionAnnoncee;
-    private bool _miseAJourEnCours;
+    private PhaseMiseAJour _phaseMiseAJour;
+    private string? _erreurMiseAJour;
+    private DateTimeOffset? _miseAJourVerifieeA;
+
+    /// <summary>L'état de la mise à jour a changé : le panneau ouvert se redessine.</summary>
+    private event Action? MiseAJourChange;
 
     private static string CheminExe => Environment.ProcessPath!;
 
@@ -36,21 +41,15 @@ public partial class App
         }
     }
 
-    private Forms.ToolStripMenuItem CreerItemMiseAJour()
-    {
-        _itemMiseAJour = new Forms.ToolStripMenuItem("Rechercher une mise à jour");
-        _itemMiseAJour.Click += async (_, _) =>
-        {
-            if (_disponible is not null) await Installer(_disponible);
-            else await Rechercher(manuelle: true);
-        };
-        return _itemMiseAJour;
-    }
+    private EtatMiseAJour EtatMiseAJour =>
+        new(VersionActuelle, _phaseMiseAJour, _disponible?.Version, _erreurMiseAJour, _miseAJourVerifieeA);
+
+    /// <summary>Bouton du panneau : installer la version connue, sinon vérifier.</summary>
+    private Task AgirMiseAJour() => _disponible is { } d ? Installer(d) : Rechercher(manuelle: true);
 
     private void DemarrerMiseAJour()
     {
         MiseAJour.Nettoyer(CheminExe);
-        AfficherMiseAJour();
         _minuterieMiseAJour = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMinutes(1) };
         _minuterieMiseAJour.Tick += async (_, _) =>
         {
@@ -60,46 +59,36 @@ public partial class App
         _minuterieMiseAJour.Start();
     }
 
+    private void ChangerMiseAJour(PhaseMiseAJour phase, string? erreur)
+    {
+        _phaseMiseAJour = phase;
+        _erreurMiseAJour = erreur;
+        MiseAJourChange?.Invoke();
+    }
+
     private async Task Rechercher(bool manuelle)
     {
-        if (_miseAJourEnCours) return;
-        _miseAJourEnCours = true;
-        _itemMiseAJour.Enabled = false;
-        _itemMiseAJour.Text = "Recherche d'une mise à jour…";
+        if (_phaseMiseAJour != PhaseMiseAJour.Attente) return;
+        ChangerMiseAJour(PhaseMiseAJour.Recherche, null);
         var r = await new SourceMiseAJour(Http).Verifier(VersionActuelle, _arret.Token);
-        _miseAJourEnCours = false;
-        _itemMiseAJour.Enabled = true;
+        if (r.Erreur is null) _miseAJourVerifieeA = DateTimeOffset.Now;
         if (r.Disponible is not null) _disponible = r.Disponible;
-        AfficherMiseAJour();
+        ChangerMiseAJour(PhaseMiseAJour.Attente, r.Erreur);
 
-        if (r.Erreur is { } erreur)
-        {
-            // Une vérification automatique qui échoue ne dérange pas : le menu le dira à la prochaine.
-            if (manuelle) _icone.ShowBalloonTip(5000, "Mise à jour impossible", erreur, Forms.ToolTipIcon.Warning);
-        }
-        else if (_disponible is { } dispo && (manuelle || dispo.Version != _versionAnnoncee))
+        // Demandée depuis le panneau, la réponse s'y lit. Trouvée seule, une nouvelle version
+        // s'annonce une fois par une bulle.
+        if (!manuelle && _disponible is { } dispo && dispo.Version != _versionAnnoncee)
         {
             _versionAnnoncee = dispo.Version;
             _icone.ShowBalloonTip(5000, $"Témoin {dispo.Version} disponible",
-                "Menu de l'icône > Installer : Témoin se relance en quelques secondes.", Forms.ToolTipIcon.Info);
-        }
-        else if (manuelle)
-        {
-            _icone.ShowBalloonTip(3000, "Témoin est à jour", $"Version {VersionActuelle}", Forms.ToolTipIcon.None);
+                "Alt+Z > Installer : Témoin se relance en quelques secondes.", Forms.ToolTipIcon.Info);
         }
     }
 
-    private void AfficherMiseAJour() =>
-        _itemMiseAJour.Text = _disponible is { } d
-            ? $"Installer la version {d.Version}"
-            : $"Rechercher une mise à jour (version {VersionActuelle})";
-
     private async Task Installer(VersionPubliee version)
     {
-        if (_miseAJourEnCours) return;
-        _miseAJourEnCours = true;
-        _itemMiseAJour.Enabled = false;
-        _itemMiseAJour.Text = $"Téléchargement de la version {version.Version}…";
+        if (_phaseMiseAJour != PhaseMiseAJour.Attente) return;
+        ChangerMiseAJour(PhaseMiseAJour.Telechargement, null);
         var nouveau = CheminExe + ".nouveau";
         var erreur = await new SourceMiseAJour(Http).Telecharger(version, nouveau, _arret.Token);
         if (erreur is null)
@@ -116,10 +105,7 @@ public partial class App
                 erreur = "Impossible de remplacer Temoin.exe : relance Témoin puis réessaie";
             }
         }
-        _miseAJourEnCours = false;
-        _itemMiseAJour.Enabled = true;
-        AfficherMiseAJour();
-        _icone.ShowBalloonTip(5000, "Mise à jour impossible", erreur, Forms.ToolTipIcon.Warning);
+        ChangerMiseAJour(PhaseMiseAJour.Attente, erreur);
     }
 
     /// <summary>
