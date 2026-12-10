@@ -1,0 +1,27 @@
+<Window x:Class="Temoin.FenetreAlertes"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Témoin : alertes"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        Topmost="True" ShowInTaskbar="False" ShowActivated="False" Focusable="False"
+        ResizeMode="NoResize" SizeToContent="Height" Width="450"
+        UseLayoutRounding="True" SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Display">
+  <!-- Alertes empilées en haut à droite (alertes.png) : la première collée au bord haut. -->
+  <ItemsControl x:Name="Liste" Focusable="False">
+    <ItemsControl.ItemTemplate>
+      <DataTemplate>
+        <Border Background="#E60E1015" BorderBrush="{Binding Lisere}" BorderThickness="3,0,0,0"
+                CornerRadius="{Binding Coins}" Padding="14,11" Margin="{Binding Marge}">
+          <StackPanel>
+            <TextBlock Text="{Binding Titre}" FontFamily="Bahnschrift SemiCondensed, Bahnschrift, Segoe UI"
+                       FontSize="17" FontWeight="SemiBold" Foreground="#EEF1F5" Margin="0,0,0,3"/>
+            <TextBlock Text="{Binding Texte}" FontFamily="Bahnschrift, Segoe UI" FontSize="14"
+                       Foreground="#9AA3AF" TextWrapping="Wrap" LineHeight="19"
+                       Typography.NumeralAlignment="Tabular"/>
+          </StackPanel>
+        </Border>
+      </DataTemplate>
+    </ItemsControl.ItemTemplate>
+  </ItemsControl>
+</Window>
