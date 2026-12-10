@@ -2,8 +2,8 @@
 
 Overlay Windows du replay instantané d'OBS : un témoin discret par-dessus le jeu qui montre que le
 tampon tourne, la confirmation de chaque clip, et un panneau complet sur demande. Il remplace
-l'overlay de ShadowPlay. Rien ne sort du PC : Témoin ne parle qu'à OBS, en local, et ne fait aucun
-appel réseau ni télémétrie.
+l'overlay de ShadowPlay. Rien ne sort du PC : Témoin ne parle qu'à OBS, en local, sans télémétrie ;
+seule exception, une vérification par jour des mises à jour sur GitHub.
 
 ![Le témoin détaillé](docs/maquette/temoinA.png)
 
@@ -85,15 +85,22 @@ dès Alt+F10, puis `source` et `fichier` une fois rangé, ou `erreur` (`tampon a
 
 ### L'application
 
-Le `.exe` se place dans `%LOCALAPPDATA%\Programs\Temoin\Temoin.exe`. Les réglages sont dans
-`%APPDATA%\Temoin\reglages.json`.
-
-<!-- À compléter après le fil 517 : lancement au démarrage de Windows, installation par la CI
-     GitHub, mise à jour depuis l'app. -->
+Un seul `.exe`, sans installeur : télécharger `Temoin.exe` dans la dernière publication GitHub du
+dépôt (construite par la CI à chaque push sur main), le placer dans
+`%LOCALAPPDATA%\Programs\Temoin\Temoin.exe`, et mettre un raccourci vers lui dans `shell:startup`
+pour le lancer au démarrage de Windows. Les réglages sont dans `%APPDATA%\Temoin\reglages.json`.
 
 ### Mises à jour
 
-<!-- À compléter après le fil 517. -->
+Témoin cherche une nouvelle version une minute après le lancement, puis chaque jour, et à la demande
+par « Rechercher une mise à jour » dans le menu de l'icône. Une version plus récente s'annonce une
+fois par une bulle, et le menu propose « Installer la version 0.1.N ». Rien ne s'installe seul : au
+clic, l'exe est téléchargé, vérifié (taille et empreinte SHA-256 données par GitHub), mis à la place
+de l'ancien, et Témoin se relance.
+
+Le dépôt étant privé, l'API de GitHub demande un jeton : un jeton *fine-grained* limité au dépôt
+`Epoustouflant/temoin`, permission *Contents : Read-only* et rien d'autre, collé dans
+`%APPDATA%\Temoin\jeton-github.txt`. Il n'est envoyé qu'à api.github.com.
 
 ## Utilisation
 
@@ -102,6 +109,7 @@ Le `.exe` se place dans `%LOCALAPPDATA%\Programs\Temoin\Temoin.exe`. Les réglag
 | Sauver les dernières minutes | **Alt+F10** |
 | Ouvrir ou fermer le panneau | **Alt+F9** |
 | Changer l'affichage du témoin, le placer, quitter | clic droit sur l'icône de la zone de notification |
+| Mettre à jour | clic droit sur l'icône > Rechercher une mise à jour, ou Installer la version… |
 
 ## Limites
 
@@ -121,6 +129,10 @@ pas les clics (sauf panneau et placement ouverts). Branchée sur OBS par obs-web
 - `src/Temoin` : app WPF Windows (témoin, bandeau du clip, panneau, alertes, placement, icône de la
   zone de notification).
 - `obs/` : source du script OBS, à recopier sur le PC.
+- `.github/workflows/publier.yml` : à chaque push sur main (hors `docs/`, `obs/` et Markdown), tests
+  puis `Temoin.exe` publié sur GitHub, tag `v0.1.N` (N = numéro du run ; majeure et mineure dans
+  `src/Temoin/Temoin.csproj`), avec les commits depuis la précédente. Une pull request construit
+  l'exe sans le publier.
 - `docs/maquette/` : les maquettes qui font référence (`maquette.html` produit les PNG ; la police
   Bahnschrift de Windows n'est pas versionnée). `temoinAmuet.png` montre encore le mot
   « silencieux », retiré depuis : l'icône barrée suffit.

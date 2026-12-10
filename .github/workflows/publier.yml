@@ -1,0 +1,59 @@
+# Construit Temoin.exe et le publie à chaque push sur main : l'app le propose ensuite en mise à jour
+# (menu de l'icône). Version 0.1.N : majeure et mineure de src/Temoin/Temoin.csproj, N = numéro du run.
+name: Construire et publier
+
+on:
+  push:
+    branches: [main]
+    # Ni la doc ni le script OBS ne changent l'exe.
+    paths-ignore: ['docs/**', '**.md', 'obs/**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publier-${{ github.ref }}
+
+jobs:
+  construire:
+    # L'exe WPF se compile sous Linux (EnableWindowsTargeting), comme sur leo-server.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Tests
+        run: dotnet test -c Release
+
+      - name: Version
+        run: |
+          base=$(grep -oP '(?<=<Version>)\d+\.\d+' src/Temoin/Temoin.csproj)
+          echo "VERSION=$base.${{ github.run_number }}" >> "$GITHUB_ENV"
+
+      - name: Exe
+        run: dotnet publish src/Temoin -c Release -o publi -p:Version=$VERSION
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Temoin-${{ env.VERSION }}
+          path: publi/Temoin.exe
+
+      - name: Publication GitHub
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          precedente=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)
+          {
+            echo "Changements :"
+            git log --no-merges --pretty='- %s' ${precedente:+$precedente..}HEAD | head -50
+          } > notes.md
+          gh release create "v$VERSION" publi/Temoin.exe \
+            --target "$GITHUB_SHA" --title "Témoin $VERSION" --notes-file notes.md

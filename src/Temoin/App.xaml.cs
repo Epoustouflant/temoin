@@ -21,8 +21,7 @@ public partial class App : System.Windows.Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
-        _instance = new Mutex(true, @"Local\Temoin", out var seule);
-        if (!seule)
+        if (!PrendreInstance(e.Args))
         {
             Shutdown();
             return;
@@ -36,6 +35,7 @@ public partial class App : System.Windows.Application
         CreerIcone();
         _fenetre.Redessiner();
         DemarrerPanneauEtAlertes();
+        DemarrerMiseAJour();
         _ = _liaison.Executer(_arret.Token);
     }
 
@@ -70,6 +70,7 @@ public partial class App : System.Windows.Application
         menu.Items.Add("Placer le témoin…", null,
             (_, _) => Dispatcher.BeginInvoke(OuvrirPlacement, System.Windows.Threading.DispatcherPriority.ApplicationIdle));
         menu.Items.Add(new Forms.ToolStripSeparator());
+        menu.Items.Add(CreerItemMiseAJour());
         menu.Items.Add("Quitter", null, (_, _) => Quitter());
 
         _icone = new Forms.NotifyIcon
@@ -145,6 +146,7 @@ public partial class App : System.Windows.Application
     protected override void OnExit(ExitEventArgs e)
     {
         _instance?.Dispose();
+        _minuterieMiseAJour?.Stop();
         base.OnExit(e);
     }
 }
