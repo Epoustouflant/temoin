@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Bahn;src:url(bahnschrift.ttf);font-weight:300 700;font-stretch:75% 100%}
+:root{
+  --plaque:rgba(18,20,26,.80);
+  --plaque-forte:rgba(14,16,21,.90);
+  --texte:#EEF1F5;
+  --doux:#9AA3AF;
+  --rec:#FF3B3B;
+  --ok:#7CE0B5;
+  --alerte:#FFB020;
+  --filet:rgba(255,255,255,.10);
+}
+*{box-sizing:border-box;margin:0}
+body{width:1600px;height:900px;overflow:hidden;font-family:Bahn,sans-serif;color:var(--texte);
+  background:#000 center/cover no-repeat;position:relative}
+body.cod{background-image:url(cod.jpg)} body.fc{background-image:url(fc.jpg)} body.pal{background-image:url(paladins.jpg)}
+.num{font-variant-numeric:tabular-nums}
+
+/* Témoin A : encoche accrochée au bord haut */
+.encoche{position:absolute;top:0;left:1180px;display:flex;align-items:center;gap:12px;
+  padding:7px 14px 8px 12px;background:var(--plaque);border-radius:0 0 10px 10px;
+  backdrop-filter:blur(6px);font-stretch:85%;font-size:15px;font-weight:600;letter-spacing:.02em}
+.encoche .pt{width:9px;height:9px;border-radius:50%;background:var(--rec);box-shadow:0 0 8px var(--rec)}
+.encoche .bande{position:absolute;left:0;bottom:0;height:2px;background:var(--rec);border-radius:0 0 0 10px;opacity:.9}
+.encoche .sep{width:1px;height:14px;background:var(--filet)}
+.micro{display:flex;align-items:center;gap:5px;color:var(--doux);font-weight:500}
+.micro svg{width:13px;height:13px}
+.micro.actif{color:var(--texte)}
+.micro.muet{color:var(--alerte)}
+
+/* Témoin B : point seul */
+.point{position:absolute;top:10px;left:1180px;width:12px;height:12px;border-radius:50%;
+  background:var(--rec);box-shadow:0 0 0 3px rgba(0,0,0,.45),0 0 10px var(--rec)}
+
+/* Clip enregistré */
+.toast{position:absolute;top:0;left:1040px;width:430px;background:var(--plaque-forte);
+  border-radius:0 0 12px 12px;padding:12px 14px 14px;display:grid;grid-template-columns:128px 1fr;gap:14px;
+  backdrop-filter:blur(8px)}
+.toast img{width:128px;height:72px;object-fit:cover;border-radius:6px}
+.toast h2{font-size:19px;font-weight:600;font-stretch:85%;margin-bottom:3px}
+.toast p{font-size:14px;color:var(--doux);line-height:1.35}
+.toast .dossier{color:var(--ok)}
+.toast .barre{grid-column:1/-1;height:3px;background:var(--filet);border-radius:2px;overflow:hidden}
+.toast .barre i{display:block;height:100%;width:100%;background:var(--ok)}
+
+/* Panneau rapide */
+.panneau{position:absolute;top:0;left:1040px;width:470px;background:var(--plaque-forte);border-radius:0 0 14px 14px;
+  padding:16px 18px 18px;backdrop-filter:blur(10px)}
+.panneau header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
+.panneau header h2{font-size:22px;font-weight:600;font-stretch:85%}
+.panneau header span{font-size:13px;color:var(--doux)}
+.memoire{margin-bottom:16px}
+.memoire .l{display:flex;justify-content:space-between;font-size:14px;color:var(--doux);margin-bottom:6px}
+.memoire .l b{color:var(--texte);font-weight:600;font-size:16px}
+.memoire .jauge{height:6px;border-radius:3px;background:var(--filet);overflow:hidden}
+.memoire .jauge i{display:block;height:100%;width:100%;background:var(--rec)}
+dl{display:grid;grid-template-columns:auto 1fr;row-gap:9px;column-gap:18px;font-size:15px;margin-bottom:16px}
+dt{color:var(--doux)} dd{text-align:right}
+dd.ok{color:var(--ok)}
+.niveau{display:inline-flex;gap:2px;vertical-align:middle;margin-right:8px}
+.niveau i{width:4px;height:12px;border-radius:1px;background:var(--ok)}
+.niveau i.off{background:var(--filet)}
+.panneau h3{font-size:14px;font-weight:500;color:var(--doux);margin-bottom:8px}
+.clips{list-style:none;padding:0;display:grid;gap:6px;margin-bottom:14px}
+.clips li{display:flex;justify-content:space-between;font-size:14px;padding:7px 10px;background:rgba(255,255,255,.04);border-radius:6px}
+.clips li span:last-child{color:var(--doux)}
+.touches{display:flex;gap:16px;font-size:13px;color:var(--doux)}
+kbd{font-family:inherit;font-size:12px;color:var(--texte);padding:2px 6px;border:1px solid var(--filet);border-radius:4px;margin-right:5px}
+
+/* Alertes */
+.alertes{position:absolute;top:0;left:1040px;width:450px;display:grid;gap:10px}
+.alerte{background:var(--plaque-forte);border-left:3px solid var(--alerte);padding:11px 14px;border-radius:0 8px 8px 0;backdrop-filter:blur(8px)}
+.alerte:first-child{border-radius:0 0 8px 0}
+.alerte h2{font-size:17px;font-weight:600;font-stretch:85%;margin-bottom:3px}
+.alerte p{font-size:14px;color:var(--doux);line-height:1.35}
+.alerte.grave{border-left-color:var(--rec)}
+.alerte.info{border-left-color:var(--doux)}
+
+/* Panneau centré v2 */
+.voile{position:absolute;inset:0;background:rgba(8,10,14,.58);backdrop-filter:blur(3px)}
+.panneau2{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:760px;background:var(--plaque-forte);
+  border-radius:16px;padding:26px 30px 24px;border:1px solid var(--filet)}
+.panneau2 header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:18px}
+.panneau2 header h2{font-size:30px;font-weight:600;font-stretch:85%}
+.panneau2 header span{font-size:14px;color:var(--doux)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.panneau2 .memoire .l b{font-size:18px}
+.panneau2 h3{font-size:14px;font-weight:500;color:var(--doux);margin:0 0 10px}
+.seg{display:inline-flex;background:rgba(255,255,255,.06);border-radius:8px;padding:3px;gap:3px}
+.seg span{padding:6px 14px;border-radius:6px;font-size:14px;color:var(--doux)}
+.seg span.on{background:var(--texte);color:#15171c;font-weight:600}
+.reglage{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:15px}
+.bouton{display:inline-block;padding:8px 14px;border-radius:8px;border:1px solid var(--filet);font-size:14px}
+.panneau2 .touches{margin-top:20px;padding-top:14px;border-top:1px solid var(--filet)}
+/* Placement */
+.place-voile{position:absolute;inset:0;background:rgba(8,10,14,.35)}
+.grille{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:80px 80px}
+.repere{position:absolute;border:1px dashed rgba(255,255,255,.35);border-radius:8px;width:150px;height:30px}
+.guide{position:absolute;background:var(--ok);opacity:.8}
+.consigne{position:absolute;left:50%;bottom:60px;transform:translateX(-50%);background:var(--plaque-forte);padding:12px 18px;border-radius:10px;font-size:16px;display:flex;gap:18px;align-items:center}
+.encoche.saisie{outline:2px solid var(--ok);outline-offset:3px;border-radius:10px}
+</style></head>
+<body>
+<script>
+const micOn='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5.5" y="1.5" width="5" height="8" rx="2.5"/><path d="M3 7.5a5 5 0 0 0 10 0M8 12.5v2"/></svg>';
+const micOff='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5.5" y="1.5" width="5" height="8" rx="2.5"/><path d="M3 7.5a5 5 0 0 0 10 0M8 12.5v2M2 2l12 12"/></svg>';
+const v=new URLSearchParams(location.search).get('v');
+const B=document.body;
+const add=h=>B.insertAdjacentHTML('beforeend',h);
+if(v==='temoinA'){B.className='cod';add(`<div class="encoche"><span class="pt"></span><span class="num">Replay · 18:42</span><span class="sep"></span><span class="micro actif">${micOn}</span><span class="bande" style="width:93%"></span></div>`)}
+if(v==='temoinAmuet'){B.className='cod';add(`<div class="encoche"><span class="pt"></span><span class="num">Replay · 20:00</span><span class="sep"></span><span class="micro muet">${micOff} silencieux</span><span class="bande" style="width:100%"></span></div>`)}
+if(v==='temoinB'){B.className='cod';add(`<div class="point"></div>`)}
+if(v==='clip'){B.className='fc';add(`<div class="toast"><img src="fc.jpg" alt=""><div><h2>Clip enregistré</h2><p><span class="num">20 min · 2,3 Go</span><br>Rangé dans <span class="dossier">EA SPORTS FC 26</span></p></div><div class="barre"><i></i></div></div>`)}
+if(v==='clipcours'){B.className='fc';add(`<div class="toast"><img src="fc.jpg" alt=""><div><h2>Enregistrement du clip…</h2><p><span class="num">20 min · 1,4 Go sur 2,3 Go</span><br>Vers <span class="dossier" style="color:var(--texte)">EA SPORTS FC 26</span> sur le serveur</p></div><div class="barre"><i style="width:61%;background:var(--texte)"></i></div></div>`)}
+if(v==='panneau'){B.className='pal';add(`<div class="panneau">
+<header><h2>Paladins</h2><span>détecté par la capture de jeu</span></header>
+<div class="memoire"><div class="l"><span>En mémoire</span><b class="num">20:00 / 20:00</b></div><div class="jauge"><i></i></div></div>
+<dl>
+<dt>Micro</dt><dd><span class="niveau"><i></i><i></i><i></i><i class="off"></i><i class="off"></i></span>Sennheiser Profile</dd>
+<dt>Encodeur</dt><dd class="ok num">0 image perdue</dd>
+<dt>Serveur</dt><dd class="ok num">joignable · 1,2 To libres</dd>
+<dt>Mémoire vive</dt><dd class="num">2,3 Go sur 5 Go</dd>
+</dl>
+<h3>Derniers clips</h3>
+<ul class="clips">
+<li><span>Paladins</span><span class="num">aujourd'hui 21:14 · 2,1 Go</span></li>
+<li><span>EA SPORTS FC 26</span><span class="num">hier 22:46 · 2,3 Go</span></li>
+<li><span>Desktop</span><span class="num">hier 17:03 · 17 Mo</span></li>
+</ul>
+<div class="touches"><span><kbd>Alt F10</kbd>Enregistrer</span><span><kbd>Alt F9</kbd>Fermer</span><span><kbd>Alt F8</kbd>Ouvrir le dossier</span></div>
+</div>`)}
+if(v==='alertes'){B.className='cod';add(`<div class="alertes">
+<div class="alerte grave"><h2>Serveur injoignable</h2><p>Les clips ne peuvent pas être enregistrés. Vérifie que le PC voit le partage Z: du serveur.</p></div>
+<div class="alerte"><h2>Images perdues</h2><p class="num">3 % depuis 5 min : l'encodeur n'arrive pas à suivre. Baisse la qualité du jeu ou du replay.</p></div>
+<div class="alerte info"><h2>Replay arrêté</h2><p>OBS n'est plus lancé. Relance-le pour enregistrer à nouveau.</p></div>
+</div>`)}
+
+if(v==='panneau2'){B.className='pal';add(`<div class="voile"></div><div class="panneau2">
+<header><h2>Paladins</h2><span>détecté par la capture de jeu</span></header>
+<div class="cols"><div>
+<div class="memoire"><div class="l"><span>En mémoire</span><b class="num">20:00 / 20:00</b></div><div class="jauge"><i></i></div></div>
+<dl>
+<dt>Micro</dt><dd><span class="niveau"><i></i><i></i><i></i><i class="off"></i><i class="off"></i></span>Sennheiser Profile</dd>
+<dt>Encodeur</dt><dd class="ok num">0 image perdue</dd>
+<dt>Serveur</dt><dd class="ok num">joignable, 1,2 To libres</dd>
+<dt>Mémoire vive</dt><dd class="num">2,3 Go sur 5 Go</dd>
+</dl>
+<h3>Témoin en jeu</h3>
+<div class="reglage"><span>Affichage</span><span class="seg"><span class="on">Détaillé</span><span>Minimal</span><span>Masqué</span></span></div>
+<div class="reglage"><span>Position</span><span class="bouton">Placer le témoin</span></div>
+</div><div>
+<h3>Derniers clips</h3>
+<ul class="clips">
+<li><span>Paladins</span><span class="num">aujourd'hui 21:14, 2,1 Go</span></li>
+<li><span>EA SPORTS FC 26</span><span class="num">hier 22:46, 2,3 Go</span></li>
+<li><span>Desktop</span><span class="num">hier 17:03, 17 Mo</span></li>
+<li><span>Call of Duty</span><span class="num">lun. 20:31, 2,2 Go</span></li>
+<li><span>Paladins</span><span class="num">lun. 19:02, 2,0 Go</span></li>
+</ul>
+<span class="bouton">Ouvrir le dossier des clips</span>
+</div></div>
+<div class="touches"><span><kbd>Alt F10</kbd>Enregistrer</span><span><kbd>Alt F9</kbd>Fermer</span><span>Souris active tant que le panneau est ouvert</span></div>
+</div>`)}
+if(v==='placement'){B.className='cod';add(`<div class="place-voile"></div><div class="grille"></div>
+<div class="repere" style="left:20px;top:10px"></div><div class="repere" style="left:725px;top:0"></div><div class="repere" style="left:1430px;top:10px"></div>
+<div class="repere" style="left:20px;top:860px"></div><div class="repere" style="left:725px;top:870px"></div><div class="repere" style="left:1430px;top:860px"></div>
+<div class="guide" style="left:1180px;top:0;width:1px;height:900px"></div>
+<div class="encoche saisie" style="left:1180px"><span class="pt"></span><span class="num">Replay · 18:42</span><span class="sep"></span><span class="micro actif">${micOn}</span><span class="bande" style="width:93%"></span></div>
+<div class="consigne"><span>Fais glisser le témoin où tu veux</span><span><kbd>Entrée</kbd>Valider</span><span><kbd>Échap</kbd>Annuler</span><span><kbd>R</kbd>Revenir en haut</span></div>`)}
+</script>
+</body></html>

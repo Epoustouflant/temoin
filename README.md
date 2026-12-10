@@ -1,0 +1,50 @@
+# Témoin
+
+Overlay Windows du replay instantané d'OBS sur le PC fixe de Léo : un témoin discret par-dessus le
+jeu, la confirmation de chaque clip, et un panneau complet. Remplace l'overlay de ShadowPlay, sans
+rien envoyer hors de la maison.
+
+## Ce qui existe déjà (dossier `obs/`)
+
+OBS Studio tourne sur le PC avec le tampon de relecture (20 min, NVENC HEVC 1440p60, 15 Mbit/s).
+`obs/replay_par_jeu.lua` est chargé dans OBS : **Alt+F10** sauvegarde le tampon et range le clip
+comme ShadowPlay, dans `C:\GeForceVideos\<Jeu>\<Jeu> AAAA.MM.JJ - HH.MM.SS.DVR.mp4`.
+`C:\GeForceVideos` est un lien vers le partage Samba de leo-server
+(`/storage/Médias/Audiovisuel/Autres vidéos/GeForce`). Le nom du jeu vient de l'exécutable capté
+par la source `Jeu` d'OBS, traduit par `obs/jeux.txt`.
+
+Sur le PC, les deux fichiers sont dans `%APPDATA%\obs-studio\scripts\`. Cette copie fait foi :
+toute modification passe par le dépôt, puis est recopiée sur le PC.
+
+## L'overlay à construire
+
+Maquettes : `docs/maquette/` (captures PNG, et `maquette.html` qui les produit ; la police
+Bahnschrift de Windows n'est pas versionnée).
+
+1. **Témoin permanent**, en trois affichages au choix :
+   - *Détaillé* (`temoinA.png`) : encoche collée à un bord, point rouge, durée en mémoire
+     (`18:42`, jusqu'à 20:00) avec une ligne qui se remplit, icône du micro.
+   - *Minimal* (`temoinB.png`) : un point rouge seul.
+   - *Masqué*.
+   - Micro silencieux depuis un moment (Léo le coupe sur le casque) : icône barrée et
+     « silencieux » en orange (`temoinAmuet.png`).
+2. **Placer le témoin** (`placement.png`) : on le fait glisser n'importe où ; il s'aimante aux coins,
+   au milieu des bords et au centre. Entrée valide, Échap annule, R le remet en haut. Position et
+   affichage retenus entre deux lancements.
+3. **Après Alt+F10** : bandeau d'envoi vers le serveur avec avancement (`clipcours.png`), puis « Clip
+   enregistré » avec miniature, durée, taille et dossier du jeu (`clip.png`), 4 s.
+4. **Panneau complet** (Alt+F9, `panneau2.png`) : au centre, jeu assombri et flouté derrière, souris
+   active tant qu'il est ouvert. Jeu détecté, tampon en mémoire, niveau du micro, images perdues,
+   serveur joignable et place libre, RAM du tampon ; réglages du témoin (affichage, position) ; 5
+   derniers clips ; bouton pour ouvrir le dossier des clips.
+5. **Alertes** (`alertes.png`), seulement quand quelque chose cloche : serveur injoignable (clips
+   impossibles), images perdues (encodeur qui ne suit pas), replay arrêté (OBS fermé).
+
+## Choix techniques
+
+- App Windows en C# (.NET), un seul `.exe` : fenêtre transparente, toujours au-dessus, qui ne prend
+  pas les clics (sauf panneau et placement ouverts).
+- Branchée sur OBS par **obs-websocket** (intégré à OBS, port 4455), en local uniquement :
+  état du tampon, événement de clip enregistré, niveaux du micro, statistiques de l'encodeur.
+- Limite connue : invisible au-dessus d'un jeu en plein écran exclusif ; visible en plein écran
+  fenêtré, le mode par défaut de la plupart des jeux récents.

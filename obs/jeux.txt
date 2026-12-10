@@ -1,0 +1,15 @@
+# Nom du dossier pour un exécutable : exe=Nom
+# Prioritaire sur le titre de la fenêtre. Une ligne par jeu, majuscules indifférentes.
+# Les exécutables vus sans nom ici sont notés dans jeux-vus.txt, à côté.
+FC24.exe=EA SPORTS FC 24
+FC25.exe=EA SPORTS FC 25
+FC26.exe=EA SPORTS FC 26
+GTA5.exe=Grand Theft Auto V
+GTA5_Enhanced.exe=Grand Theft Auto V Enhanced
+GeometryDash.exe=Geometry Dash
+Paladins.exe=Paladins
+javaw.exe=Minecraft
+CivilizationVI.exe=Sid Meier's Civilization VI
+CivilizationVI_DX12.exe=Sid Meier's Civilization VI
+Timberborn.exe=Timberborn
+cod.exe=Call of Duty
