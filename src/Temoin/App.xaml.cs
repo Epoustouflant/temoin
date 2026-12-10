@@ -14,6 +14,7 @@ public partial class App : System.Windows.Application
     private FenetreTemoin _fenetre = null!;
     private Forms.NotifyIcon _icone = null!;
     private Reglages _reglages = null!;
+    private FenetrePlacement? _placement;
     private readonly Dictionary<Affichage, Forms.ToolStripMenuItem> _choixAffichage = [];
 
     protected override void OnStartup(StartupEventArgs e)
@@ -62,6 +63,9 @@ public partial class App : System.Windows.Application
             _choixAffichage[affichage] = item;
             menu.Items.Add(item);
         }
+        // Ouvert une fois le menu refermé, pour que le placement garde le focus.
+        menu.Items.Add("Placer le témoin…", null,
+            (_, _) => Dispatcher.BeginInvoke(OuvrirPlacement, System.Windows.Threading.DispatcherPriority.ApplicationIdle));
         menu.Items.Add(new Forms.ToolStripSeparator());
         menu.Items.Add("Quitter", null, (_, _) => Quitter());
 
@@ -80,6 +84,24 @@ public partial class App : System.Windows.Application
         foreach (var (a, item) in _choixAffichage) item.Checked = a == affichage;
         _reglages.Enregistrer(Reglages.CheminWindows);
         _fenetre.Appliquer(_reglages);
+    }
+
+    /// <summary>Ouvre le placement du témoin (menu de l'icône, panneau complet).</summary>
+    public void OuvrirPlacement()
+    {
+        if (_placement is not null)
+        {
+            _placement.Activate();
+            return;
+        }
+        _placement = new FenetrePlacement(_fenetre, _reglages, position =>
+        {
+            _reglages.X = position.X;
+            _reglages.Y = position.Y;
+            _reglages.Enregistrer(Reglages.CheminWindows);
+        });
+        _placement.Closed += (_, _) => _placement = null;
+        _placement.Show();
     }
 
     private void MettreAJourIcone()
