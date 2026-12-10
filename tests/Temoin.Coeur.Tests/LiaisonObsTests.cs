@@ -17,6 +17,8 @@ internal sealed class FauxObs : IAsyncDisposable
     public bool AuthRecueCorrecte { get; private set; }
     public TimeSpan DureeSortie { get; set; } = TimeSpan.FromMinutes(3);
     public bool TamponActif { get; set; } = true;
+    /// <summary>Réponses aux requêtes que le faux OBS ne connaît pas d'office (panneau).</summary>
+    public Func<string, JsonNode?, JsonObject?>? Supplement { get; set; }
 
     public FauxObs()
     {
@@ -79,7 +81,7 @@ internal sealed class FauxObs : IAsyncDisposable
                 new JsonObject { ["parameterValue"] = "600" },
             "GetInputList" =>
                 new JsonObject { ["inputs"] = new JsonArray(new JsonObject { ["inputName"] = "Mic/Aux", ["inputKind"] = "wasapi_input_capture" }) },
-            _ => null,
+            _ => Supplement?.Invoke(type, donnees),
         };
         var statut = rep is null
             ? new JsonObject { ["result"] = false, ["code"] = 204, ["comment"] = "inconnu" }
