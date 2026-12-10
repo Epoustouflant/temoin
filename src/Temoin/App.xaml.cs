@@ -63,7 +63,9 @@ public partial class App : System.Windows.Application
             _choixAffichage[affichage] = item;
             menu.Items.Add(item);
         }
-        menu.Items.Add("Placer le témoin…", null, (_, _) => OuvrirPlacement());
+        // Ouvert une fois le menu refermé, pour que le placement garde le focus.
+        menu.Items.Add("Placer le témoin…", null,
+            (_, _) => Dispatcher.BeginInvoke(OuvrirPlacement, System.Windows.Threading.DispatcherPriority.ApplicationIdle));
         menu.Items.Add(new Forms.ToolStripSeparator());
         menu.Items.Add("Quitter", null, (_, _) => Quitter());
 

@@ -30,6 +30,7 @@ public partial class FenetrePlacement : Window
     private Position _position;
     private Vector _prise;
     private bool _fini;
+    private bool _active;
 
     public FenetrePlacement(FenetreTemoin temoin, Reglages reglages, Action<Position> valider)
     {
@@ -59,7 +60,10 @@ public partial class FenetrePlacement : Window
             Activate();
             _temoin.MettreAuDessus();
         };
-        Deactivated += (_, _) => Terminer(null);
+        // Quitter la fenêtre (Alt+Tab, clic dans le jeu) annule, mais seulement une fois qu'elle
+        // a eu la main : le menu de l'icône qui se ferme rend un instant le focus ailleurs.
+        Activated += (_, _) => _active = true;
+        Deactivated += (_, _) => { if (_active) Terminer(null); };
     }
 
     private static double LargeurEcran => SystemParameters.PrimaryScreenWidth;
