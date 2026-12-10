@@ -81,7 +81,7 @@ public partial class App : System.Windows.Application
         foreach (var (a, item) in _choixAffichage) item.Checked = a == affichage;
         _reglages.Enregistrer(Reglages.CheminWindows);
         _fenetre.Appliquer(_reglages);
-        _panneau.AfficherAffichage(affichage);
+        _panneau?.AfficherAffichage(affichage);
     }
 
     private void MettreAJourIcone()

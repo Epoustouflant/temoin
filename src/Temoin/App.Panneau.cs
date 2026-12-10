@@ -11,7 +11,9 @@ public partial class App
     /// <summary>Source « Capture de jeu » de la scène d'OBS, celle que lit le script de rangement.</summary>
     private const string SourceJeu = "Jeu";
 
-    private FenetrePanneau _panneau = null!;
+    /// <summary>Panneau ouvert, null sinon.</summary>
+    private FenetrePanneau? _panneau;
+    private MemoireTampon? _memoireTampon;
     private FenetreAlertes _fenetreAlertes = null!;
     private ServeurClips _serveur = null!;
     private RaccourciGlobal? _raccourciPanneau;
@@ -21,10 +23,6 @@ public partial class App
     private void DemarrerPanneauEtAlertes()
     {
         _serveur = new ServeurClips();
-        _panneau = new FenetrePanneau(_liaison, _serveur);
-        _panneau.AffichageChoisi += ChoisirAffichage;
-        _panneau.PlacementDemande += () => PlacerTemoin();
-        _panneau.IsVisibleChanged += (_, _) => ConstaterAlertes();
 
         _fenetreAlertes = new FenetreAlertes();
         _alertes = new Alertes(DateTimeOffset.Now);
@@ -49,32 +47,44 @@ public partial class App
     /// <summary>Débit du tampon, lu dans le profil OBS une fois connecté.</summary>
     private void LireProfil()
     {
-        if (_liaison.NomProfil is not { } profil || _panneau.MemoireTampon is not null) return;
-        _panneau.MemoireTampon = ProfilObs.Lire(ProfilObs.DossierProfilsWindows, profil);
+        if (_liaison.NomProfil is not { } profil || _memoireTampon is not null) return;
+        _memoireTampon = ProfilObs.Lire(ProfilObs.DossierProfilsWindows, profil);
     }
 
     private void BasculerPanneau()
     {
-        if (_panneau.IsVisible)
+        if (_panneau is not null)
         {
             _panneau.Fermer();
             return;
         }
         // Lue avant d'ouvrir : la fenêtre au premier plan est encore le jeu.
         var precedente = Natif.GetForegroundWindow();
+        Natif.GetWindowThreadProcessId(precedente, out var pid);
+        if (pid == Environment.ProcessId) precedente = 0;
         var (exe, titre) = Natif.InfosFenetre(precedente);
         var table = LireTableJeux();
-        _panneau.Ouvrir(JeuDetecte.Detecter(exe, titre, false, table), _reglages.Affichage, precedente);
+
+        var panneau = _panneau = new FenetrePanneau(_liaison, _serveur) { MemoireTampon = _memoireTampon };
+        panneau.AffichageChoisi += ChoisirAffichage;
+        panneau.PlacementDemande += () => PlacerTemoin();
+        panneau.Closed += (_, _) =>
+        {
+            _panneau = null;
+            ConstaterAlertes();
+        };
+        panneau.Ouvrir(JeuDetecte.Detecter(exe, titre, false, table), _reglages.Affichage, precedente);
+        ConstaterAlertes();
         _ = _serveur.Verifier();
-        _ = PreciserJeu(exe, titre, table);
+        _ = PreciserJeu(panneau, exe, titre, table);
     }
 
     /// <summary>OBS dit ensuite si sa capture de jeu est accrochée : le nom du jeu se précise.</summary>
-    private async Task PreciserJeu(string exe, string titre, IReadOnlyDictionary<string, string> table)
+    private async Task PreciserJeu(FenetrePanneau panneau, string exe, string titre, IReadOnlyDictionary<string, string> table)
     {
-        if (await _liaison.CaptureAccrochee(SourceJeu) == true && _panneau.IsVisible)
+        if (await _liaison.CaptureAccrochee(SourceJeu) == true && _panneau == panneau)
         {
-            _panneau.AfficherJeu(JeuDetecte.Detecter(exe, titre, true, table));
+            panneau.AfficherJeu(JeuDetecte.Detecter(exe, titre, true, table));
         }
     }
 
@@ -97,7 +107,7 @@ public partial class App
         _alertes.Constater(maintenant, new Constat(_liaison.Suivi.Etat, _serveur.Joignable,
             pertes.Alerte ? pertes.Pourcentage : null));
         // Panneau ouvert : il dit déjà tout, les alertes attendent.
-        _fenetreAlertes.Afficher(_panneau.IsVisible ? [] : _alertes.Visibles(maintenant));
+        _fenetreAlertes.Afficher(_panneau is not null ? [] : _alertes.Visibles(maintenant));
 
         _finAlerte.Stop();
         if (_alertes.ProchaineFin(maintenant) is { } fin)

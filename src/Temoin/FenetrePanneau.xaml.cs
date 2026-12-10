@@ -12,7 +12,7 @@ namespace Temoin;
 /// <summary>
 /// Panneau complet (Alt+F9, panneau2.png) : au centre de l'écran, le jeu assombri et flouté
 /// derrière. Il prend la souris et le clavier tant qu'il est ouvert, puis rend la main à la
-/// fenêtre qui l'avait. Fermé, il ne coûte rien : son horloge ne tourne que pendant qu'il est ouvert.
+/// fenêtre qui l'avait. Créé à l'ouverture et détruit à la fermeture : fermé, il ne coûte rien.
 /// </summary>
 public partial class FenetrePanneau : Window
 {
@@ -42,6 +42,13 @@ public partial class FenetrePanneau : Window
         _liaison.Change += RedessinerSiOuvert;
         _liaison.Statistiques += RedessinerSiOuvert;
         _serveur.Change += RedessinerSiOuvert;
+        Closed += (_, _) =>
+        {
+            _vif.Stop();
+            _liaison.Change -= RedessinerSiOuvert;
+            _liaison.Statistiques -= RedessinerSiOuvert;
+            _serveur.Change -= RedessinerSiOuvert;
+        };
         SourceInitialized += (_, _) => Natif.FlouterDerriere(new WindowInteropHelper(this).Handle);
         KeyDown += (_, e) =>
         {
@@ -50,7 +57,7 @@ public partial class FenetrePanneau : Window
         // Alt+Tab vers une autre fenêtre : le panneau s'efface sans reprendre la main.
         Deactivated += (_, _) =>
         {
-            if (IsVisible && !_fermeture) Fermer(rendreLaMain: false);
+            if (!_fermeture) Fermer(rendreLaMain: false);
         };
     }
 
@@ -64,7 +71,6 @@ public partial class FenetrePanneau : Window
         AfficherJeu(jeu);
         AfficherAffichage(affichage);
         Redessiner();
-        _fermeture = false;
         Show();
         Activate();
         _vif.Start();
@@ -91,16 +97,15 @@ public partial class FenetrePanneau : Window
 
     public void Fermer(bool rendreLaMain = true)
     {
-        if (!IsVisible) return;
+        if (_fermeture) return;
         _fermeture = true;
-        _vif.Stop();
-        Hide();
+        Close();
         if (rendreLaMain && _precedente != 0 && Natif.IsWindow(_precedente)) Natif.SetForegroundWindow(_precedente);
     }
 
     private void RedessinerSiOuvert()
     {
-        if (IsVisible) Redessiner();
+        if (!_fermeture) Redessiner();
     }
 
     private void Redessiner()
@@ -133,7 +138,9 @@ public partial class FenetrePanneau : Window
             EtatObs.TamponArrete => "replay arrêté",
             _ => "OBS fermé",
         };
-        JaugePleine.Width = Jauge.ActualWidth * suivi.Tampon.Remplissage(maintenant);
+        var remplissage = suivi.Tampon.Remplissage(maintenant);
+        JaugePleine.Width = new GridLength(remplissage, GridUnitType.Star);
+        JaugeVide.Width = new GridLength(1 - remplissage, GridUnitType.Star);
 
         Valeur(Memoire, suivi.Etat == EtatObs.Enregistre && MemoireTampon is { } m ? m.Texte(enMemoire) : "—",
             suivi.Etat == EtatObs.Enregistre ? "Texte" : "Doux");

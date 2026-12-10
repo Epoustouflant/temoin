@@ -126,10 +126,15 @@
                          Typography.NumeralAlignment="Tabular" Text="20:00 / 20:00"/>
               <TextBlock Text="En mémoire" FontSize="14" Foreground="{StaticResource Doux}" VerticalAlignment="Bottom"/>
             </DockPanel>
-            <Border x:Name="Jauge" Height="6" CornerRadius="3" Background="{StaticResource Filet}" Margin="0,0,0,16"
-                    ClipToBounds="True">
-              <Border x:Name="JaugePleine" HorizontalAlignment="Left" Width="0" CornerRadius="3" Background="{StaticResource Rec}"/>
-            </Border>
+            <!-- Jauge en colonnes proportionnelles : juste dès la première image, sans attendre la mise en page. -->
+            <Grid Height="6" Margin="0,0,0,16">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="JaugePleine" Width="0*"/>
+                <ColumnDefinition x:Name="JaugeVide" Width="1*"/>
+              </Grid.ColumnDefinitions>
+              <Border Grid.ColumnSpan="2" CornerRadius="3" Background="{StaticResource Filet}"/>
+              <Border CornerRadius="3" Background="{StaticResource Rec}"/>
+            </Grid>
 
             <Grid Margin="0,0,0,7">
               <Grid.ColumnDefinitions>

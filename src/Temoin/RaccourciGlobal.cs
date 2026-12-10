@@ -16,7 +16,7 @@ internal sealed class RaccourciGlobal : IDisposable
 
     public RaccourciGlobal(uint modificateurs, uint touche)
     {
-        _source = new HwndSource(new HwndSourceParameters("Témoin : raccourcis") { ParentWindow = new nint(-3) }); // HWND_MESSAGE
+        _source = new HwndSource(new HwndSourceParameters("Témoin : raccourcis") { ParentWindow = new nint(-3), WindowStyle = 0 }); // HWND_MESSAGE
         _source.AddHook(Recevoir);
         Enregistre = Natif.RegisterHotKey(_source.Handle, Id, modificateurs | Natif.MOD_NOREPEAT, touche);
     }
