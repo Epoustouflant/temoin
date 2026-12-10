@@ -24,10 +24,6 @@ public partial class App
     private Version? _versionAnnoncee;
     private bool _miseAJourEnCours;
 
-    /// <summary>Jeton GitHub en lecture seule du dépôt privé, posé à la main sur le PC, jamais versionné.</summary>
-    private static string CheminJeton =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Temoin", "jeton-github.txt");
-
     private static string CheminExe => Environment.ProcessPath!;
 
     /// <summary>Version de cet exe, sur trois chiffres (0.1.N) comme les tags de la CI.</summary>
@@ -64,25 +60,13 @@ public partial class App
         _minuterieMiseAJour.Start();
     }
 
-    private static string? LireJeton()
-    {
-        try
-        {
-            return File.ReadAllText(CheminJeton).Trim();
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            return null;
-        }
-    }
-
     private async Task Rechercher(bool manuelle)
     {
         if (_miseAJourEnCours) return;
         _miseAJourEnCours = true;
         _itemMiseAJour.Enabled = false;
         _itemMiseAJour.Text = "Recherche d'une mise à jour…";
-        var r = await new SourceMiseAJour(Http, LireJeton()).Verifier(VersionActuelle, _arret.Token);
+        var r = await new SourceMiseAJour(Http).Verifier(VersionActuelle, _arret.Token);
         _miseAJourEnCours = false;
         _itemMiseAJour.Enabled = true;
         if (r.Disponible is not null) _disponible = r.Disponible;
@@ -117,7 +101,7 @@ public partial class App
         _itemMiseAJour.Enabled = false;
         _itemMiseAJour.Text = $"Téléchargement de la version {version.Version}…";
         var nouveau = CheminExe + ".nouveau";
-        var erreur = await new SourceMiseAJour(Http, LireJeton()).Telecharger(version, nouveau, _arret.Token);
+        var erreur = await new SourceMiseAJour(Http).Telecharger(version, nouveau, _arret.Token);
         if (erreur is null)
         {
             try
