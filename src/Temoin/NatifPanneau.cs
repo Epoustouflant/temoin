@@ -9,7 +9,7 @@ internal static partial class Natif
     public const int WM_HOTKEY = 0x0312;
     public const uint MOD_ALT = 0x1;
     public const uint MOD_NOREPEAT = 0x4000;
-    public const uint VK_F9 = 0x78;
+    public const uint VK_Z = 0x5A;
 
     [LibraryImport("user32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
@@ -70,10 +70,10 @@ internal static partial class Natif
         return (exe, titre);
     }
 
-    /// <summary>Place libre pour l'utilisateur, null si le dossier est injoignable.</summary>
-    public static long? PlaceLibre(string dossier) =>
+    /// <summary>Place libre pour l'utilisateur, ou null et le code d'erreur Windows si le dossier est injoignable.</summary>
+    public static (long? Libres, int Erreur) PlaceLibre(string dossier) =>
         GetDiskFreeSpaceEx(dossier.EndsWith('\\') ? dossier : dossier + "\\", out var libres, out _, out _)
-            ? (long)libres : null;
+            ? ((long)libres, 0) : (null, Marshal.GetLastPInvokeError());
 
     // Flou derrière la fenêtre (API non documentée mais stable depuis Windows 10).
     private enum Accent { Desactive = 0, FlouDerriere = 3 }

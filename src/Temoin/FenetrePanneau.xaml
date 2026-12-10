@@ -227,7 +227,7 @@
           </StackPanel.Resources>
           <Border Style="{StaticResource Touche}"><TextBlock Text="Alt F10" FontSize="12" Foreground="{StaticResource Texte}"/></Border>
           <TextBlock Text="Enregistrer" Margin="0,0,16,0"/>
-          <Border Style="{StaticResource Touche}"><TextBlock Text="Alt F9" FontSize="12" Foreground="{StaticResource Texte}"/></Border>
+          <Border Style="{StaticResource Touche}"><TextBlock Text="Alt Z" FontSize="12" Foreground="{StaticResource Texte}"/></Border>
           <TextBlock Text="Fermer" Margin="0,0,16,0"/>
           <TextBlock Text="Souris active tant que le panneau est ouvert"/>
         </StackPanel>
