@@ -168,7 +168,7 @@ public partial class FenetrePanneau : Window
         try
         {
             // Le dossier est sur le serveur : lu hors du fil de l'interface, abandonné après 5 s.
-            clips = await Task.Run(() => DerniersClips.Lister(ServeurClips.DossierClips, 5)).WaitAsync(TimeSpan.FromSeconds(5));
+            clips = await Task.Run(() => DerniersClips.Lister(ServeurClips.DossierReel, 5)).WaitAsync(TimeSpan.FromSeconds(5));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or TimeoutException)
         {
