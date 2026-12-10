@@ -66,7 +66,12 @@ internal sealed class FauxObs : IAsyncDisposable
     {
         JsonObject? rep = type switch
         {
-            "GetOutputStatus" when (string?)donnees?["outputName"] == "Replay Buffer" =>
+            // OBS nomme ses sorties dans sa langue : seul le type est fiable.
+            "GetOutputList" =>
+                new JsonObject { ["outputs"] = new JsonArray(
+                    new JsonObject { ["outputName"] = "adv_stream", ["outputKind"] = "rtmp_output" },
+                    new JsonObject { ["outputName"] = "Tampon de relecture", ["outputKind"] = "replay_buffer" }) },
+            "GetOutputStatus" when (string?)donnees?["outputName"] == "Tampon de relecture" =>
                 new JsonObject { ["outputActive"] = TamponActif, ["outputDuration"] = TamponActif ? (long)DureeSortie.TotalMilliseconds : 0 },
             "GetProfileParameter" when (string?)donnees?["parameterName"] == "Mode" =>
                 new JsonObject { ["parameterValue"] = "Simple" },

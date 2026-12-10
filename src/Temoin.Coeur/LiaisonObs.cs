@@ -12,7 +12,8 @@ namespace Temoin.Coeur;
 /// </summary>
 public sealed class LiaisonObs(Func<ConfigObs> config, Action<Action> surFilUi)
 {
-    private const string SortieTampon = "Replay Buffer";
+    /// <summary>Type de la sortie du tampon ; son nom, lui, est traduit (« Tampon de relecture »).</summary>
+    private const string TypeSortieTampon = "replay_buffer";
     private static readonly TimeSpan DureeTamponParDefaut = TimeSpan.FromMinutes(20);
 
     private readonly ConcurrentDictionary<string, TaskCompletionSource<MessageObs.Reponse>> _attente = new();
@@ -136,10 +137,18 @@ public sealed class LiaisonObs(Func<ConfigObs> config, Action<Action> surFilUi)
     /// <summary>État de départ : tampon en marche ou non, sa durée, l'entrée du micro.</summary>
     private async Task Initialiser(CancellationToken arret)
     {
-        var sortie = await Demander("GetOutputStatus", new JsonObject { ["outputName"] = SortieTampon }, arret);
-        TimeSpan? actifDepuis = sortie.Reussie && (bool?)sortie.Donnees["outputActive"] == true
-            ? TimeSpan.FromMilliseconds((double?)sortie.Donnees["outputDuration"] ?? 0)
-            : null;
+        TimeSpan? actifDepuis = null;
+        var sorties = await Demander("GetOutputList", null, arret);
+        var nomSortie = (sorties.Donnees["outputs"] as JsonArray)?
+            .FirstOrDefault(s => (string?)s?["outputKind"] == TypeSortieTampon)?["outputName"]?.GetValue<string>();
+        if (nomSortie is not null)
+        {
+            var sortie = await Demander("GetOutputStatus", new JsonObject { ["outputName"] = nomSortie }, arret);
+            if (sortie.Reussie && (bool?)sortie.Donnees["outputActive"] == true)
+            {
+                actifDepuis = TimeSpan.FromMilliseconds((double?)sortie.Donnees["outputDuration"] ?? 0);
+            }
+        }
 
         var duree = DureeTamponParDefaut;
         var mode = await Demander("GetProfileParameter",
