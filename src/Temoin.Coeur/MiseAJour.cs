@@ -80,10 +80,10 @@ public sealed record Verification(VersionPubliee? Disponible, string? Erreur);
 
 /// <summary>
 /// Publications du dépôt sur l'API GitHub. Seul appel réseau de Témoin hors du partage des clips :
-/// une requête à api.github.com, puis le téléchargement de l'exe quand Léo l'installe. Le jeton
-/// (lecture seule du dépôt privé) n'est envoyé qu'à GitHub.
+/// une requête par jour à l'API publique de GitHub, sans authentification (dépôt public), puis le
+/// téléchargement de l'exe quand Léo l'installe.
 /// </summary>
-public sealed class SourceMiseAJour(HttpClient http, string? jeton, string racineApi = SourceMiseAJour.ApiGitHub)
+public sealed class SourceMiseAJour(HttpClient http, string racineApi = SourceMiseAJour.ApiGitHub)
 {
     public const string ApiGitHub = "https://api.github.com";
     public const string Depot = "Epoustouflant/temoin";
@@ -114,7 +114,7 @@ public sealed class SourceMiseAJour(HttpClient http, string? jeton, string racin
         var partiel = destination + ".partiel";
         try
         {
-            // GitHub redirige vers son stockage ; HttpClient y retire le jeton de lui-même.
+            // GitHub redirige vers son stockage, que HttpClient suit.
             using var reponse = await http.SendAsync(
                 Requete($"{Api}/releases/assets/{exe.IdFichier}", "application/octet-stream"),
                 HttpCompletionOption.ResponseHeadersRead, ct);
@@ -157,15 +157,12 @@ public sealed class SourceMiseAJour(HttpClient http, string? jeton, string racin
         requete.Headers.Accept.ParseAdd(accepte);
         requete.Headers.UserAgent.ParseAdd("Temoin");
         requete.Headers.Add("X-GitHub-Api-Version", "2022-11-28");
-        if (!string.IsNullOrWhiteSpace(jeton)) requete.Headers.Authorization = new("Bearer", jeton.Trim());
         return requete;
     }
 
-    private string Explication(System.Net.HttpStatusCode code) => code switch
+    private static string Explication(System.Net.HttpStatusCode code) => code switch
     {
-        System.Net.HttpStatusCode.NotFound when string.IsNullOrWhiteSpace(jeton) => "Dépôt privé : jeton GitHub absent",
-        System.Net.HttpStatusCode.NotFound => "Aucune version publiée, ou jeton sans accès au dépôt",
-        System.Net.HttpStatusCode.Unauthorized => "Jeton GitHub refusé : expiré ou révoqué",
+        System.Net.HttpStatusCode.NotFound => "Aucune version publique sur GitHub : dépôt privé ou rien de publié",
         System.Net.HttpStatusCode.Forbidden or System.Net.HttpStatusCode.TooManyRequests =>
             "GitHub limite les vérifications : réessaie dans une heure",
         _ => "GitHub ne répond pas : réessaie plus tard",

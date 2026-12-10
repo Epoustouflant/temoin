@@ -53,7 +53,7 @@ public class MiseAJourTests
     public async Task Version_plus_recente_proposee()
     {
         var github = new FauxGitHub(_ => Reponse(HttpStatusCode.OK, Publication));
-        var source = new SourceMiseAJour(new HttpClient(github), jeton: null);
+        var source = new SourceMiseAJour(new HttpClient(github));
 
         var r = await source.Verifier(new Version(0, 1, 11), default);
 
@@ -68,30 +68,28 @@ public class MiseAJourTests
     [InlineData(0, 2, 0)]
     public async Task Meme_version_ou_plus_recente_deja_a_jour(int majeure, int mineure, int build)
     {
-        var source = new SourceMiseAJour(new HttpClient(new FauxGitHub(_ => Reponse(HttpStatusCode.OK, Publication))), null);
+        var source = new SourceMiseAJour(new HttpClient(new FauxGitHub(_ => Reponse(HttpStatusCode.OK, Publication))));
         var r = await source.Verifier(new Version(majeure, mineure, build), default);
         Assert.Null(r.Disponible);
         Assert.Null(r.Erreur);
     }
 
     [Fact]
-    public async Task Jeton_envoye_a_github()
+    public async Task Api_publique_sans_authentification()
     {
         var github = new FauxGitHub(_ => Reponse(HttpStatusCode.OK, Publication));
-        await new SourceMiseAJour(new HttpClient(github), "github_pat_abc").Verifier(new Version(0, 1, 0), default);
-        Assert.Equal("Bearer github_pat_abc", github.Requetes[0].Headers.Authorization?.ToString());
+        await new SourceMiseAJour(new HttpClient(github)).Verifier(new Version(0, 1, 0), default);
+        Assert.Null(github.Requetes[0].Headers.Authorization);
         Assert.Contains("Temoin", github.Requetes[0].Headers.UserAgent.ToString());
     }
 
     [Theory]
-    [InlineData(HttpStatusCode.NotFound, null, "Dépôt privé : jeton GitHub absent")]
-    [InlineData(HttpStatusCode.NotFound, "jeton", "Aucune version publiée, ou jeton sans accès au dépôt")]
-    [InlineData(HttpStatusCode.Unauthorized, "jeton", "Jeton GitHub refusé : expiré ou révoqué")]
-    [InlineData(HttpStatusCode.Forbidden, null, "GitHub limite les vérifications : réessaie dans une heure")]
-    [InlineData(HttpStatusCode.InternalServerError, null, "GitHub ne répond pas : réessaie plus tard")]
-    public async Task Refus_de_github_explique(HttpStatusCode code, string? jeton, string attendu)
+    [InlineData(HttpStatusCode.NotFound, "Aucune version publique sur GitHub : dépôt privé ou rien de publié")]
+    [InlineData(HttpStatusCode.Forbidden, "GitHub limite les vérifications : réessaie dans une heure")]
+    [InlineData(HttpStatusCode.InternalServerError, "GitHub ne répond pas : réessaie plus tard")]
+    public async Task Refus_de_github_explique(HttpStatusCode code, string attendu)
     {
-        var source = new SourceMiseAJour(new HttpClient(new FauxGitHub(_ => Reponse(code))), jeton);
+        var source = new SourceMiseAJour(new HttpClient(new FauxGitHub(_ => Reponse(code))));
         var r = await source.Verifier(new Version(0, 1, 0), default);
         Assert.Null(r.Disponible);
         Assert.Equal(attendu, r.Erreur);
@@ -100,7 +98,7 @@ public class MiseAJourTests
     [Fact]
     public async Task Reseau_coupe_github_injoignable()
     {
-        var source = new SourceMiseAJour(new HttpClient(new FauxGitHub(_ => throw new HttpRequestException("coupé"))), null);
+        var source = new SourceMiseAJour(new HttpClient(new FauxGitHub(_ => throw new HttpRequestException("coupé"))));
         var r = await source.Verifier(new Version(0, 1, 0), default);
         Assert.Equal("GitHub injoignable : vérifie la connexion", r.Erreur);
     }
@@ -123,7 +121,7 @@ public class MiseAJourTests
         var github = new FauxGitHub(_ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(contenu) });
         var destination = Path.Combine(DossierNeuf(), "Temoin.exe.nouveau");
 
-        var erreur = await new SourceMiseAJour(new HttpClient(github), "jeton").Telecharger(Exe(contenu), destination, default);
+        var erreur = await new SourceMiseAJour(new HttpClient(github)).Telecharger(Exe(contenu), destination, default);
 
         Assert.Null(erreur);
         Assert.Equal(contenu, File.ReadAllBytes(destination));
@@ -141,7 +139,7 @@ public class MiseAJourTests
         var github = new FauxGitHub(_ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(contenu) });
         var destination = Path.Combine(DossierNeuf(), "Temoin.exe.nouveau");
 
-        var erreur = await new SourceMiseAJour(new HttpClient(github), null)
+        var erreur = await new SourceMiseAJour(new HttpClient(github))
             .Telecharger(Exe(contenu, sha) with { Taille = taille }, destination, default);
 
         Assert.Equal("Téléchargement abîmé : réessaie", erreur);
