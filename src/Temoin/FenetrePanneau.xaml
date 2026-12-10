@@ -98,7 +98,14 @@
   </Window.Resources>
 
   <Grid>
-    <!-- Voile : le jeu assombri (le flou vient de Windows, derrière la fenêtre). Un clic le ferme. -->
+    <!-- Le jeu flouté comme la maquette (blur 3px) : l'écran capturé à l'ouverture, débordant un peu
+         pour que le flou ne s'éclaircisse pas sur les bords. -->
+    <Image x:Name="Fond" Stretch="Fill" Margin="-24" IsHitTestVisible="False">
+      <Image.Effect>
+        <BlurEffect Radius="12" KernelType="Gaussian" RenderingBias="Quality"/>
+      </Image.Effect>
+    </Image>
+    <!-- Voile : le jeu assombri. Un clic le ferme. -->
     <Rectangle x:Name="Voile" Fill="#94080A0E" MouseLeftButtonDown="Voile_Clic"/>
 
     <Border Width="760" HorizontalAlignment="Center" VerticalAlignment="Center"

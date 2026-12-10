@@ -99,6 +99,10 @@ internal static partial class Natif
     private static extern int SetWindowCompositionAttribute(nint hwnd, ref DonneesComposition donnees);
 
     /// <summary>Floute ce qui est derrière la fenêtre (le jeu, derrière le panneau).</summary>
+    [LibraryImport("gdi32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool DeleteObject(nint objet);
+
     public static void FlouterDerriere(nint hwnd)
     {
         var accent = new EtatAccent { Etat = Accent.FlouDerriere };
