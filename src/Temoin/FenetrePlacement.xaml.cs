@@ -49,8 +49,10 @@ public partial class FenetrePlacement : Window
 
         Left = 0;
         Top = 0;
-        Width = LargeurEcran;
-        Height = HauteurEcran;
+        Width = SystemParameters.PrimaryScreenWidth;
+        Height = SystemParameters.PrimaryScreenHeight;
+        // Au-dessus de la barre des tâches, comme les aimants du bas.
+        Consigne.Margin = new Thickness(0, 0, 0, 60 + Math.Max(0, Height - Zone.Bottom));
 
         _temoin.SizeChanged += TemoinBouge;
         _temoin.LocationChanged += TemoinBouge;
@@ -66,8 +68,8 @@ public partial class FenetrePlacement : Window
         Deactivated += (_, _) => { if (_active) Terminer(null); };
     }
 
-    private static double LargeurEcran => SystemParameters.PrimaryScreenWidth;
-    private static double HauteurEcran => SystemParameters.PrimaryScreenHeight;
+    /// <summary>Zone où vit le témoin : l'écran principal sans la barre des tâches.</summary>
+    private static Rect Zone => SystemParameters.WorkArea;
 
     private static double? AimantDe(double ancrage) => ancrage is 0 or 0.5 or 1 ? ancrage : null;
 
@@ -92,7 +94,8 @@ public partial class FenetrePlacement : Window
         Reperes.Children.Clear();
         foreach (var (x, y) in Aimants)
         {
-            var (g, h) = Placement.CoinHautGauche(x, y, LargeurEcran, HauteurEcran, cadre.Width, cadre.Height);
+            var zone = Zone;
+            var (g, h) = Placement.CoinHautGauche(x, y, zone.Width, zone.Height, cadre.Width, cadre.Height);
             var repere = new Rectangle
             {
                 Width = cadre.Width,
@@ -103,8 +106,8 @@ public partial class FenetrePlacement : Window
                 StrokeThickness = 1,
                 StrokeDashArray = [4, 3],
             };
-            Canvas.SetLeft(repere, g);
-            Canvas.SetTop(repere, h);
+            Canvas.SetLeft(repere, zone.Left + g);
+            Canvas.SetTop(repere, zone.Top + h);
             Reperes.Children.Add(repere);
         }
 
@@ -113,17 +116,20 @@ public partial class FenetrePlacement : Window
         Canvas.SetLeft(Saisie, cadre.Left - 5);
         Canvas.SetTop(Saisie, cadre.Top - 5);
 
+        var z = Zone;
         GuideX.Visibility = _position.AimantX is null ? Visibility.Collapsed : Visibility.Visible;
         if (_position.AimantX is { } ax)
         {
-            GuideX.Height = HauteurEcran;
-            Canvas.SetLeft(GuideX, Math.Clamp(cadre.Left + ax * cadre.Width - 0.5, 0, LargeurEcran - 1));
+            Canvas.SetTop(GuideX, z.Top);
+            GuideX.Height = z.Height;
+            Canvas.SetLeft(GuideX, Math.Clamp(cadre.Left + ax * cadre.Width - 0.5, z.Left, z.Right - 1));
         }
         GuideY.Visibility = _position.AimantY is null ? Visibility.Collapsed : Visibility.Visible;
         if (_position.AimantY is { } ay)
         {
-            GuideY.Width = LargeurEcran;
-            Canvas.SetTop(GuideY, Math.Clamp(cadre.Top + ay * cadre.Height - 0.5, 0, HauteurEcran - 1));
+            Canvas.SetLeft(GuideY, z.Left);
+            GuideY.Width = z.Width;
+            Canvas.SetTop(GuideY, Math.Clamp(cadre.Top + ay * cadre.Height - 0.5, z.Top, z.Bottom - 1));
         }
     }
 
@@ -162,7 +168,8 @@ public partial class FenetrePlacement : Window
     private void Deplacer(Point point)
     {
         var coin = point - _prise;
-        _position = Placement.Aimanter(coin.X, coin.Y, LargeurEcran, HauteurEcran,
+        var zone = Zone;
+        _position = Placement.Aimanter(coin.X - zone.Left, coin.Y - zone.Top, zone.Width, zone.Height,
             _temoin.ActualWidth, _temoin.ActualHeight);
         Appliquer();
     }

@@ -29,7 +29,7 @@ Bahnschrift de Windows n'est pas versionnée).
    - Micro coupé sur le casque : icône barrée en orange, sans texte (décidé le 2026-12-10 ;
      `temoinAmuet.png` montre encore le mot « silencieux »).
 2. **Placer le témoin** (`placement.png`), par « Placer le témoin… » dans le menu de l'icône : on le
-   fait glisser n'importe où (un clic ailleurs l'y amène) ; à moins de 24 px, il s'aimante aux
+   fait glisser n'importe où (un clic ailleurs l'y amène) dans la zone de travail, au-dessus de la barre des tâches ; à moins de 24 px, il s'aimante aux
    coins, au milieu des bords et au centre, axe par axe, si bien qu'il reste collé à un bord le long
    duquel on le fait glisser. Un guide vert montre l'aimant pris. Entrée valide, Échap ou quitter la
    fenêtre annule, R le remet en haut. Position et affichage retenus entre deux lancements.

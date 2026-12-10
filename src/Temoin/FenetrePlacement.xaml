@@ -43,7 +43,7 @@
       <Border x:Name="Saisie" BorderBrush="{StaticResource Ok}" BorderThickness="2" CornerRadius="12"/>
     </Canvas>
 
-    <Border HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,60"
+    <Border x:Name="Consigne" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,60"
             Background="#E60E1015" CornerRadius="10" Padding="18,12" IsHitTestVisible="False">
       <StackPanel Orientation="Horizontal">
         <TextBlock Text="Fais glisser le témoin où tu veux" VerticalAlignment="Center"/>
