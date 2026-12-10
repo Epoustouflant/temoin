@@ -48,7 +48,9 @@ Alt+F9, Échap, un clic hors du panneau ou Alt+Tab le ferment, et la main revien
 Une alerte s'affiche 10 s quand le problème apparaît, et ne revient que s'il disparaît puis
 réapparaît :
 
-- **Serveur injoignable** : les clips ne pourront pas être rangés.
+- **Serveur injoignable** : les clips ne pourront pas être rangés. Partage vérifié toutes les 30 s ;
+  un échec isolé ne compte pas, seulement des échecs qui durent 15 s (revérifiés toutes les 5 s).
+  Chaque échec est noté avec son code Windows dans `%APPDATA%\Temoin\serveur.log`.
 - **Images perdues** : l'encodeur ne suit pas (au moins 1 % sur 5 min).
 - **Replay arrêté** : OBS est fermé ou n'enregistre plus.
 
