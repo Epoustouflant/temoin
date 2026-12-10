@@ -10,7 +10,7 @@ using Brush = System.Windows.Media.Brush;
 namespace Temoin;
 
 /// <summary>
-/// Panneau complet (Alt+F9, panneau2.png) : au centre de l'écran, le jeu assombri et flouté
+/// Panneau complet (Alt+Z, panneau2.png) : au centre de l'écran, le jeu assombri et flouté
 /// derrière. Il prend la souris et le clavier tant qu'il est ouvert, puis rend la main à la
 /// fenêtre qui l'avait. Créé à l'ouverture et détruit à la fermeture : fermé, il ne coûte rien.
 /// </summary>

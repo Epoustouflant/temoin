@@ -32,14 +32,14 @@ enregistré » (envoi bloqué depuis 1 min).
 
 ### Un panneau complet
 
-**Alt+F9** ouvre le panneau au centre de l'écran, jeu assombri et flouté derrière :
+**Alt+Z** ouvre le panneau au centre de l'écran, jeu assombri et flouté derrière :
 
 - jeu détecté, tampon en mémoire et sa RAM, niveau du micro, images perdues par l'encodeur,
   serveur joignable et place libre ;
 - réglages du témoin (affichage, position) ;
 - les 5 derniers clips, tous jeux confondus, et un bouton pour ouvrir le dossier des clips.
 
-Alt+F9, Échap, un clic hors du panneau ou Alt+Tab le ferment, et la main revient au jeu.
+Alt+Z, Échap, un clic hors du panneau ou Alt+Tab le ferment, et la main revient au jeu.
 
 ![Le panneau](docs/maquette/panneau2.png)
 
@@ -134,7 +134,7 @@ La vérification interroge l'API publique de GitHub, sans compte ni jeton : le d
 | Pour… | Faire |
 | --- | --- |
 | Sauver les dernières minutes | **Alt+F10** |
-| Ouvrir ou fermer le panneau | **Alt+F9** |
+| Ouvrir ou fermer le panneau | **Alt+Z** |
 | Changer l'affichage du témoin, le placer, quitter | clic droit sur l'icône de la zone de notification |
 | Mettre à jour | clic droit sur l'icône > Rechercher une mise à jour, ou Installer la version… |
 

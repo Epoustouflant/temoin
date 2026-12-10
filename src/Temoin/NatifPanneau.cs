@@ -9,7 +9,7 @@ internal static partial class Natif
     public const int WM_HOTKEY = 0x0312;
     public const uint MOD_ALT = 0x1;
     public const uint MOD_NOREPEAT = 0x4000;
-    public const uint VK_F9 = 0x78;
+    public const uint VK_Z = 0x5A;
 
     [LibraryImport("user32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]

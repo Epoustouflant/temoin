@@ -5,7 +5,7 @@ using Forms = System.Windows.Forms;
 
 namespace Temoin;
 
-/// <summary>Panneau complet (Alt+F9) et alertes en jeu.</summary>
+/// <summary>Panneau complet (Alt+Z) et alertes en jeu.</summary>
 public partial class App
 {
     /// <summary>Source « Capture de jeu » de la scène d'OBS, celle que lit le script de rangement.</summary>
@@ -33,12 +33,12 @@ public partial class App
         _serveur.Change += ConstaterAlertes;
         _liaison.Change += LireProfil;
 
-        _raccourciPanneau = new RaccourciGlobal(Natif.MOD_ALT, Natif.VK_F9);
+        _raccourciPanneau = new RaccourciGlobal(Natif.MOD_ALT, Natif.VK_Z);
         _raccourciPanneau.Appuye += BasculerPanneau;
         if (!_raccourciPanneau.Enregistre)
         {
-            _icone.ShowBalloonTip(5000, "Alt+F9 déjà pris",
-                "Une autre application utilise Alt+F9 : le panneau ne s'ouvrira pas. Ferme-la puis relance Témoin.",
+            _icone.ShowBalloonTip(5000, "Alt+Z déjà pris",
+                "Une autre application utilise Alt+Z : le panneau ne s'ouvrira pas. Ferme-la puis relance Témoin.",
                 Forms.ToolTipIcon.Warning);
         }
         _ = _serveur.Verifier();
