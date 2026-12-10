@@ -85,30 +85,36 @@ dès Alt+F10, puis `source` et `fichier` une fois rangé, ou `erreur` (`tampon a
 
 ### L'application
 
-Un seul `.exe`, sans installeur, construit par la CI GitHub (ci-dessous) :
+Avec l'installeur, construit par la CI GitHub à chaque version :
 
-1. Télécharger `Temoin.exe` de la dernière version :
-   <https://github.com/Epoustouflant/temoin/releases/latest/download/Temoin.exe>
-2. Le placer dans `%LOCALAPPDATA%\Programs\Temoin\Temoin.exe`, et le lancer : une icône à point
-   rouge apparaît dans la zone de notification.
-3. Pour le lancer au démarrage de Windows, un raccourci dans le dossier `shell:startup`. En
-   PowerShell :
+1. Télécharger et lancer `Temoin-installation.exe` :
+   <https://github.com/Epoustouflant/temoin/releases/latest/download/Temoin-installation.exe>
+2. C'est tout. Sans droits administrateur, il pose `Temoin.exe` dans
+   `%LOCALAPPDATA%\Programs\Temoin\`, le lance au démarrage de Windows (raccourci « Témoin » de
+   `shell:startup`), ajoute Témoin au menu Démarrer et à « Applications installées » pour le
+   désinstaller. Un Témoin déjà lancé est fermé avant d'être remplacé, puis relancé à la fin.
 
-   ```powershell
-   $raccourci = (New-Object -ComObject WScript.Shell).CreateShortcut(
-       "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Startup\Témoin.lnk")
-   $raccourci.TargetPath = "$env:LOCALAPPDATA\Programs\Temoin\Temoin.exe"
-   $raccourci.Save()
-   ```
+Sans installeur, à la main : télécharger
+<https://github.com/Epoustouflant/temoin/releases/latest/download/Temoin.exe>, le poser dans
+`%LOCALAPPDATA%\Programs\Temoin\Temoin.exe` (Témoin quitté s'il tournait), et créer le raccourci de
+démarrage en PowerShell :
 
-Les réglages sont dans `%APPDATA%\Temoin\reglages.json`.
+```powershell
+$raccourci = (New-Object -ComObject WScript.Shell).CreateShortcut(
+    "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Startup\Témoin.lnk")
+$raccourci.TargetPath = "$env:LOCALAPPDATA\Programs\Temoin\Temoin.exe"
+$raccourci.Save()
+```
+
+Les réglages sont dans `%APPDATA%\Temoin\reglages.json` ; la désinstallation les laisse.
 
 ### La CI GitHub
 
 À chaque push sur main (hors `docs/`, `obs/` et Markdown), `.github/workflows/publier.yml` lance
-les tests, construit `Temoin.exe` et le publie dans une version GitHub `v0.1.N`, avec la liste des
-commits depuis la précédente. N est le numéro du run ; majeure et mineure viennent de
-`src/Temoin/Temoin.csproj`. Une pull request construit l'exe sans le publier (artefact du run).
+les tests, construit `Temoin.exe` (sous Linux) puis `Temoin-installation.exe` (Inno Setup, sous
+Windows, script `installeur/Temoin.iss`), et publie les deux dans une version GitHub `v0.1.N`, avec
+la liste des commits depuis la précédente. N est le numéro du run ; majeure et mineure viennent de
+`src/Temoin/Temoin.csproj`. Une pull request construit les deux sans les publier (artefacts du run).
 
 ### Mises à jour
 
@@ -116,7 +122,8 @@ Témoin cherche une nouvelle version une minute après le lancement, puis chaque
 par « Rechercher une mise à jour » dans le menu de l'icône. Une version plus récente s'annonce une
 fois par une bulle, et le menu propose « Installer la version 0.1.N ». Rien ne s'installe seul : au
 clic, l'exe est téléchargé, vérifié (taille et empreinte SHA-256 données par GitHub), mis à la place
-de l'ancien, et Témoin se relance dans la foulée.
+de l'ancien dans `%LOCALAPPDATA%\Programs\Temoin\`, et Témoin se relance dans la foulée. L'installeur
+n'est utile qu'à la première installation (relancé plus tard, il remplace l'exe de la même façon).
 
 La vérification interroge l'API publique de GitHub, sans compte ni jeton : le dépôt est public.
 
@@ -147,7 +154,8 @@ pas les clics (sauf panneau et placement ouverts). Branchée sur OBS par obs-web
 - `src/Temoin` : app WPF Windows (témoin, bandeau du clip, panneau, alertes, placement, icône de la
   zone de notification).
 - `obs/` : source du script OBS, à recopier sur le PC.
-- `.github/workflows/publier.yml` : la CI qui publie `Temoin.exe` (voir « La CI GitHub »).
+- `.github/workflows/publier.yml` : la CI qui publie `Temoin.exe` et l'installeur (voir « La CI
+  GitHub ») ; `installeur/Temoin.iss` : le script de l'installeur.
 - `docs/maquette/` : les maquettes qui font référence (`maquette.html` produit les PNG ; la police
   Bahnschrift de Windows n'est pas versionnée). `temoinAmuet.png` montre encore le mot
   « silencieux », retiré depuis : l'icône barrée suffit.
