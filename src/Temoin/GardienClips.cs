@@ -37,6 +37,7 @@ internal sealed class GardienClips
     private volatile string? _fichierEnCours;
     /// <summary>Veille du dossier des clips, ouverte seulement pendant l'envoi.</summary>
     private FileSystemWatcher? _veilleClips;
+    private string? _dossierReel;
 
     public GardienClips(LiaisonObs liaison, FenetreClip fenetre)
     {
@@ -138,7 +139,7 @@ internal sealed class GardienClips
         var fichier = annonce?.Fichier ?? chemin;
         var taille = await Task.Run(() =>
         {
-            try { return new FileInfo(fichier).Length; }
+            try { return new FileInfo(CheminReel.Resoudre(fichier)).Length; }
             catch (IOException) { return -1L; }
             catch (UnauthorizedAccessException) { return -1L; }
         });
@@ -164,7 +165,7 @@ internal sealed class GardienClips
         _releveEnCours = true;
         try
         {
-            var dossier = _liaison.DossierClips;
+            var dossier = _dossierReel;
             var debut = _debutEnvoi.LocalDateTime.AddSeconds(-5);
             var ecrit = dossier is null ? 0 : await Task.Run(() => TailleDuClipEnCours(dossier, debut));
             var sortie = await _liaison.OctetsEcritsParLeTampon() ?? _sortieDepart;
@@ -184,9 +185,12 @@ internal sealed class GardienClips
     {
         _veilleClips?.Dispose();
         _veilleClips = null;
-        if (_liaison.DossierClips is not { } dossier) return;
+        _dossierReel = null;
+        if (_liaison.DossierClips is not { } dossierObs) return;
         try
         {
+            // Sans lien : un Témoin lancé par l'installeur ne traverse pas C:\GeForceVideos (CheminReel).
+            var dossier = _dossierReel = CheminReel.Resoudre(dossierObs);
             var veille = new FileSystemWatcher(dossier) { NotifyFilter = NotifyFilters.FileName };
             veille.Created += (_, e) => _fichierEnCours ??= e.FullPath;
             veille.EnableRaisingEvents = true;

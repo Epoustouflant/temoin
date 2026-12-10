@@ -14,6 +14,12 @@ namespace Temoin;
 internal sealed class ServeurClips
 {
     public const string DossierClips = @"C:\GeForceVideos";
+
+    /// <summary>
+    /// <see cref="DossierClips"/> sans son lien : un Témoin lancé par l'installeur ne peut pas
+    /// traverser le lien (voir <see cref="CheminReel"/>). Relu à chaque vérification.
+    /// </summary>
+    public static string DossierReel { get; private set; } = DossierClips;
     private static readonly TimeSpan Delai = TimeSpan.FromSeconds(5);
 
     /// <summary>Échecs notés pour comprendre une fausse alerte : code Windows et durée.</summary>
@@ -40,7 +46,7 @@ internal sealed class ServeurClips
         // Un partage bloqué peut tenir un fil une minute : jamais deux vérifications à la fois.
         if (_enCours is { IsCompleted: false }) return;
         var chrono = Stopwatch.StartNew();
-        var tache = _enCours = Task.Run(() => Natif.PlaceLibre(DossierClips));
+        var tache = _enCours = Task.Run(() => Natif.PlaceLibre(DossierReel = CheminReel.Resoudre(DossierClips)));
         try
         {
             var (libres, erreur) = await tache.WaitAsync(Delai);
@@ -74,7 +80,7 @@ internal sealed class ServeurClips
             Directory.CreateDirectory(Path.GetDirectoryName(Journal)!);
             var info = new FileInfo(Journal);
             if (info.Exists && info.Length > 64_000) info.Delete();
-            File.AppendAllText(Journal, $"{DateTimeOffset.Now:yyyy-MM-dd HH:mm:ss} {DossierClips} : {texte}\n");
+            File.AppendAllText(Journal, $"{DateTimeOffset.Now:yyyy-MM-dd HH:mm:ss} {DossierReel} : {texte}\n");
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
