@@ -20,6 +20,7 @@ public sealed partial class LiaisonObs(Func<ConfigObs> config, Action<Action> su
     private readonly SemaphoreSlim _envoi = new(1, 1);
     private ClientWebSocket? _ws;
     private int _numero;
+    private string? _nomSortieTampon;
 
     public SuiviObs Suivi { get; } = new();
     /// <summary>Entrée audio suivie comme micro, null si OBS n'en a pas.</summary>
@@ -27,6 +28,8 @@ public sealed partial class LiaisonObs(Func<ConfigObs> config, Action<Action> su
     /// <summary>Pourquoi la liaison ne se fait pas, null si elle est établie.</summary>
     public string? Probleme { get; private set; } = "OBS pas encore joint";
     public TimeSpan DelaiReconnexion { get; init; } = TimeSpan.FromSeconds(3);
+    /// <summary>Dossier où OBS écrit les clips avant leur rangement par jeu, null tant qu'OBS n'est pas joint.</summary>
+    public string? DossierClips { get; private set; }
 
     /// <summary>L'état affiché a changé : redessiner.</summary>
     public event Action? Change;
@@ -151,6 +154,7 @@ public sealed partial class LiaisonObs(Func<ConfigObs> config, Action<Action> su
         var sorties = await Demander("GetOutputList", null, arret);
         var nomSortie = (sorties.Donnees["outputs"] as JsonArray)?
             .FirstOrDefault(s => (string?)s?["outputKind"] == TypeSortieTampon)?["outputName"]?.GetValue<string>();
+        _nomSortieTampon = nomSortie;
         if (nomSortie is not null)
         {
             var sortie = await Demander("GetOutputStatus", new JsonObject { ["outputName"] = nomSortie }, arret);
@@ -174,13 +178,62 @@ public sealed partial class LiaisonObs(Func<ConfigObs> config, Action<Action> su
         var entrees = await Demander("GetInputList", new JsonObject { ["inputKind"] = "wasapi_input_capture" }, arret);
         var micro = entrees.Donnees["inputs"] is JsonArray { Count: > 0 } liste ? (string?)liste[0]?["inputName"] : null;
 
+        var dossier = await Demander("GetRecordDirectory", null, arret);
+        var dossierClips = (string?)dossier.Donnees["recordDirectory"];
+
         var maintenant = DateTimeOffset.Now;
         surFilUi(() =>
         {
+            DossierClips = dossierClips;
             EntreeMicro = micro;
             Suivi.Connecte(maintenant, actifDepuis, duree, micro);
             Change?.Invoke();
         });
+    }
+
+    /// <summary>
+    /// Octets écrits par le tampon depuis son démarrage, cumul de toutes ses sauvegardes ;
+    /// null si OBS ne répond pas.
+    /// </summary>
+    public async Task<long?> OctetsEcritsParLeTampon(CancellationToken arret = default)
+    {
+        if (_nomSortieTampon is not { } nom) return null;
+        try
+        {
+            var rep = await Demander("GetOutputStatus", new JsonObject { ["outputName"] = nom }, arret);
+            return rep.Reussie ? (long?)rep.Donnees["outputBytes"] : null;
+        }
+        catch (Exception e) when (e is WebSocketException or InvalidOperationException or TimeoutException
+                                       or OperationCanceledException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Image de ce qu'OBS enregistre en ce moment (la scène du programme), en JPEG de
+    /// <paramref name="largeur"/> pixels ; null si OBS ne répond pas. Une lecture du GPU, ≈ 15 ms.
+    /// </summary>
+    public async Task<byte[]?> CaptureScene(int largeur, CancellationToken arret = default)
+    {
+        try
+        {
+            var scene = await Demander("GetCurrentProgramScene", null, arret);
+            var nom = (string?)scene.Donnees["currentProgramSceneName"];
+            if (nom is null) return null;
+            var capture = await Demander("GetSourceScreenshot", new JsonObject
+            {
+                ["sourceName"] = nom,
+                ["imageFormat"] = "jpg",
+                ["imageWidth"] = largeur,
+            }, arret);
+            return ProtocoleObs.ImageDe((string?)capture.Donnees["imageData"]);
+        }
+        catch (Exception e) when (e is WebSocketException or InvalidOperationException or TimeoutException
+                                       or OperationCanceledException)
+        {
+            return null;
+        }
     }
 
     private async Task<MessageObs.Reponse> Demander(string type, JsonObject? donnees, CancellationToken arret)

@@ -14,7 +14,13 @@ comme ShadowPlay, dans `C:\GeForceVideos\<Jeu>\<Jeu> AAAA.MM.JJ - HH.MM.SS.DVR.m
 par la source `Jeu` d'OBS, traduit par `obs/jeux.txt`.
 
 Sur le PC, les deux fichiers sont dans `%APPDATA%\obs-studio\scripts\`. Cette copie fait foi :
-toute modification passe par le dépôt, puis est recopiée sur le PC.
+toute modification passe par le dépôt, puis est recopiée sur le PC (et OBS relancé, ou le script
+rechargé dans Outils > Scripts).
+
+Pour l'overlay, le script annonce chaque clip dans `clip-en-cours.txt`, à côté de lui (OBS ne
+signale ni le début d'une sauvegarde ni le dossier du jeu) : `quand` et `jeu` dès Alt+F10, puis
+`source` (fichier écrit par OBS) et `fichier` (sa place une fois rangé), ou `erreur` (`tampon
+arrêté`, `rangement`).
 
 ## L'overlay à construire
 
@@ -28,17 +34,30 @@ Bahnschrift de Windows n'est pas versionnée).
    - *Masqué*.
    - Micro coupé sur le casque : icône barrée en orange, sans texte (décidé le 2026-12-10 ;
      `temoinAmuet.png` montre encore le mot « silencieux »).
-2. **Placer le témoin** (`placement.png`) : on le fait glisser n'importe où ; il s'aimante aux coins,
-   au milieu des bords et au centre. Entrée valide, Échap annule, R le remet en haut. Position et
-   affichage retenus entre deux lancements.
+2. **Placer le témoin** (`placement.png`), par « Placer le témoin… » dans le menu de l'icône : on le
+   fait glisser n'importe où (un clic ailleurs l'y amène) dans la zone de travail, au-dessus de la barre des tâches ; à moins de 24 px, il s'aimante aux
+   coins, au milieu des bords et au centre, axe par axe, si bien qu'il reste collé à un bord le long
+   duquel on le fait glisser. Un guide vert montre l'aimant pris. Entrée valide, Échap ou quitter la
+   fenêtre annule, R le remet en haut. Position et affichage retenus entre deux lancements.
 3. **Après Alt+F10** : bandeau d'envoi vers le serveur avec avancement (`clipcours.png`), puis « Clip
-   enregistré » avec miniature, durée, taille et dossier du jeu (`clip.png`), 4 s.
+   enregistré » avec miniature, durée, taille et dossier du jeu (`clip.png`), 4 s. Le bandeau prend
+   la place du témoin. Miniature : capture de la scène d'OBS à Alt+F10 ; avancement : taille du
+   fichier sur le partage face aux octets déjà donnés par le tampon. En orange : « Pas de clip »
+   (replay arrêté), « Clip enregistré, pas rangé », « Clip non enregistré » (envoi bloqué 1 min).
 4. **Panneau complet** (Alt+F9, `panneau2.png`) : au centre, jeu assombri et flouté derrière, souris
    active tant qu'il est ouvert. Jeu détecté, tampon en mémoire, niveau du micro, images perdues,
    serveur joignable et place libre, RAM du tampon ; réglages du témoin (affichage, position) ; 5
    derniers clips ; bouton pour ouvrir le dossier des clips.
+   Alt+F9, Échap, un clic hors du panneau ou Alt+Tab le ferment ; la main revient au jeu. Jeu : nom
+   de jeux.txt, comme le script OBS (« détecté par la capture de jeu » si la source `Jeu` capte une
+   image, sinon fenêtre au premier plan si c'est un jeu connu, sinon « Desktop »). Mémoire vive :
+   estimée par le débit du profil OBS (obs-websocket ne la donne pas), sur la limite `RecRBSize`.
 5. **Alertes** (`alertes.png`), seulement quand quelque chose cloche : serveur injoignable (clips
    impossibles), images perdues (encodeur qui ne suit pas), replay arrêté (OBS fermé).
+   Chacune s'affiche 10 s quand le problème apparaît et ne revient que s'il disparaît puis
+   réapparaît. Images perdues : au moins 1 % sur 5 min (après 1 min d'observation). Replay arrêté :
+   seulement s'il tournait, ou si OBS n'enregistre toujours pas une minute après le lancement.
+   Serveur : `C:\GeForceVideos` vérifié toutes les 30 s (5 s pour répondre).
 
 ## Construire et tester
 
@@ -51,7 +70,8 @@ dotnet publish src/Temoin -c Release -o publi  # publi/Temoin.exe pour le PC (.N
 
 - `src/Temoin.Coeur` : logique sans interface (protocole et liaison obs-websocket, tampon, micro,
   réglages, formatage, placement), testée sous Linux, y compris contre un faux OBS local.
-- `src/Temoin` : app WPF Windows (fenêtre du témoin, icône de la zone de notification).
+- `src/Temoin` : app WPF Windows (fenêtre du témoin, bandeau du clip, icône de la zone de
+  notification).
 - Sur le PC : `%LOCALAPPDATA%\Programs\Temoin\Temoin.exe`. obs-websocket activé (port 4455, mot
   de passe d'OBS) ; il écoute sur toutes les interfaces, donc la règle de pare-feu « Témoin :
   obs-websocket local seulement » bloque le 4455 en entrée depuis le réseau.

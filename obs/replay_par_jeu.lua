@@ -4,6 +4,8 @@
 -- Jeu : exécutable capté par la source « Capture de jeu » (nom pris dans jeux.txt, sinon titre de
 -- sa fenêtre) ; rien de capté : fenêtre au premier plan si son exécutable est dans jeux.txt ;
 -- sinon « Desktop », comme ShadowPlay.
+-- Pour l'overlay Témoin, chaque clip est annoncé dans clip-en-cours.txt, à côté du script : le jeu
+-- dès Alt+F10, puis la place du clip une fois rangé (OBS ne dit ni l'un ni l'autre).
 
 obs = obslua
 local ffi = require("ffi")
@@ -173,6 +175,16 @@ local function brancher_source()
 	obs.obs_source_release(src)
 end
 
+-- Annonce à l'overlay ------------------------------------------------------------------------
+local function annoncer(champs)
+	local f = io.open(script_path() .. "clip-en-cours.txt", "w")
+	if not f then return end
+	for _, cle in ipairs({ "quand", "jeu", "source", "fichier", "erreur" }) do
+		if champs[cle] then f:write(cle .. "=" .. tostring(champs[cle]) .. "\n") end
+	end
+	f:close()
+end
+
 -- Rangement -----------------------------------------------------------------------------------
 local function existe(chemin)
 	return C.GetFileAttributesW(W(chemin)) ~= 0xFFFFFFFF
@@ -196,9 +208,11 @@ local function ranger(chemin, item)
 	end
 	if C.MoveFileExW(W(chemin), W(cible), 0x2) ~= 0 then -- MOVEFILE_COPY_ALLOWED
 		log("Replay rangé : " .. cible)
+		annoncer({ quand = item.quand, jeu = item.jeu, source = chemin, fichier = cible })
 	else
 		son(SON_ERREUR)
 		obs.script_log(obs.LOG_WARNING, "Replay non rangé (erreur " .. C.GetLastError() .. ") : " .. chemin)
+		annoncer({ quand = item.quand, jeu = item.jeu, source = chemin, fichier = chemin, erreur = "rangement" })
 	end
 end
 
@@ -219,9 +233,12 @@ local function sur_raccourci(appuye)
 	if not obs.obs_frontend_replay_buffer_active() then
 		son(SON_ERREUR)
 		obs.script_log(obs.LOG_WARNING, "Tampon de relecture arrêté : rien à sauvegarder")
+		annoncer({ quand = os.time(), erreur = "tampon arrêté" })
 		return
 	end
-	table.insert(file_attente, { jeu = jeu_actuel(), quand = os.time() })
+	local item = { jeu = jeu_actuel(), quand = os.time() }
+	table.insert(file_attente, item)
+	annoncer(item)
 	obs.obs_frontend_replay_buffer_save()
 	son(SON_OK)
 end

@@ -19,6 +19,7 @@ internal sealed class FauxObs : IAsyncDisposable
     public bool TamponActif { get; set; } = true;
     /// <summary>Réponses aux requêtes que le faux OBS ne connaît pas d'office (panneau).</summary>
     public Func<string, JsonNode?, JsonObject?>? Supplement { get; set; }
+    public long OctetsTampon { get; set; }
 
     public FauxObs()
     {
@@ -74,7 +75,11 @@ internal sealed class FauxObs : IAsyncDisposable
                     new JsonObject { ["outputName"] = "adv_stream", ["outputKind"] = "rtmp_output" },
                     new JsonObject { ["outputName"] = "Tampon de relecture", ["outputKind"] = "replay_buffer" }) },
             "GetOutputStatus" when (string?)donnees?["outputName"] == "Tampon de relecture" =>
-                new JsonObject { ["outputActive"] = TamponActif, ["outputDuration"] = TamponActif ? (long)DureeSortie.TotalMilliseconds : 0 },
+                new JsonObject { ["outputActive"] = TamponActif, ["outputDuration"] = TamponActif ? (long)DureeSortie.TotalMilliseconds : 0, ["outputBytes"] = OctetsTampon },
+            "GetRecordDirectory" => new JsonObject { ["recordDirectory"] = "C:\\GeForceVideos" },
+            "GetCurrentProgramScene" => new JsonObject { ["currentProgramSceneName"] = "Scène" },
+            "GetSourceScreenshot" when (string?)donnees?["sourceName"] == "Scène" && (int?)donnees?["imageWidth"] == 256 =>
+                new JsonObject { ["imageData"] = "data:image/jpg;base64,/9j/" },
             "GetProfileParameter" when (string?)donnees?["parameterName"] == "Mode" =>
                 new JsonObject { ["parameterValue"] = "Simple" },
             "GetProfileParameter" when (string?)donnees?["parameterCategory"] == "SimpleOutput" && (string?)donnees?["parameterName"] == "RecRBTime" =>
@@ -200,5 +205,32 @@ public class LiaisonObsTests
         Assert.Equal("obs-websocket est désactivé dans OBS", liaison.Probleme);
         arret.Cancel();
         await tache;
+    }
+
+    [Fact]
+    public async Task Donne_le_dossier_des_clips_les_octets_du_tampon_et_une_capture()
+    {
+        await using var obs = new FauxObs { OctetsTampon = 536_000_000 };
+        var config = new ConfigObs(true, obs.Port, FauxObs.MotDePasse);
+        using var arret = new CancellationTokenSource();
+        var liaison = new LiaisonObs(() => config, a => a());
+        var tache = liaison.Executer(arret.Token);
+
+        await Attendre(() => liaison.Suivi.Etat == EtatObs.Enregistre);
+        Assert.Equal(@"C:\GeForceVideos", liaison.DossierClips);
+        Assert.Equal(536_000_000, await liaison.OctetsEcritsParLeTampon());
+        Assert.Equal(new byte[] { 0xFF, 0xD8, 0xFF }, await liaison.CaptureScene(256));
+
+        arret.Cancel();
+        await tache;
+    }
+
+    [Fact]
+    public async Task Sans_obs_ni_octets_ni_capture()
+    {
+        var liaison = new LiaisonObs(() => new ConfigObs(false, 1, ""), a => a());
+
+        Assert.Null(await liaison.OctetsEcritsParLeTampon());
+        Assert.Null(await liaison.CaptureScene(256));
     }
 }

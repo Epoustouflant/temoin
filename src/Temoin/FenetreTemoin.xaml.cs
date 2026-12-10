@@ -37,6 +37,9 @@ public partial class FenetreTemoin : Window
         Redessiner();
     }
 
+    /// <summary>Au-dessus du voile de placement, sans prendre le focus.</summary>
+    public void MettreAuDessus() => Natif.MettreAuDessus(new WindowInteropHelper(this).Handle);
+
     public void Redessiner()
     {
         if (_reglages.Affichage == Affichage.Masque)
@@ -91,13 +94,18 @@ public partial class FenetreTemoin : Window
         Positionner();
     }
 
+    /// <summary>
+    /// Placé dans la zone de travail de l'écran principal : les aimants du bas (et d'un bord où
+    /// serait la barre des tâches) la longent au lieu de passer dessous.
+    /// </summary>
     private void Positionner()
     {
         if (!IsLoaded && !IsVisible) return;
+        var zone = SystemParameters.WorkArea;
         var (gauche, haut) = Placement.CoinHautGauche(_reglages.X, _reglages.Y,
-            SystemParameters.PrimaryScreenWidth, SystemParameters.PrimaryScreenHeight, ActualWidth, ActualHeight);
-        Left = gauche;
-        Top = haut;
+            zone.Width, zone.Height, ActualWidth, ActualHeight);
+        Left = zone.Left + gauche;
+        Top = zone.Top + haut;
         // La plaque a pu changer de largeur (texte) : la ligne suit.
         Bande.Width = Plaque.ActualWidth * _liaison.Suivi.Tampon.Remplissage(DateTimeOffset.Now);
     }
@@ -105,5 +113,10 @@ public partial class FenetreTemoin : Window
     private void SuivreChangementsEcran()
     {
         Microsoft.Win32.SystemEvents.DisplaySettingsChanged += (_, _) => Dispatcher.BeginInvoke(Positionner);
+        // Barre des tâches déplacée, agrandie ou masquée : la zone de travail change.
+        SystemParameters.StaticPropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(SystemParameters.WorkArea)) Dispatcher.BeginInvoke(Positionner);
+        };
     }
 }

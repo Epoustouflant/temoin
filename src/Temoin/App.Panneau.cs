@@ -67,7 +67,8 @@ public partial class App
 
         var panneau = _panneau = new FenetrePanneau(_liaison, _serveur) { MemoireTampon = _memoireTampon };
         panneau.AffichageChoisi += ChoisirAffichage;
-        panneau.PlacementDemande += () => PlacerTemoin();
+        // Après la fermeture du panneau, comme depuis le menu de l'icône.
+        panneau.PlacementDemande += () => Dispatcher.BeginInvoke(OuvrirPlacement, DispatcherPriority.ApplicationIdle);
         panneau.Closed += (_, _) =>
         {
             _panneau = null;
@@ -116,9 +117,4 @@ public partial class App
             _finAlerte.Start();
         }
     }
-
-    /// <summary>Mode placement du témoin (placement.png), fourni par un autre fil.</summary>
-    private void PlacerTemoin() => DemarrerPlacement();
-
-    partial void DemarrerPlacement();
 }

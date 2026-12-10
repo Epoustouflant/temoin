@@ -79,4 +79,19 @@ public class ProtocoleObsTests
     {
         Assert.IsType<MessageObs.Identifie>(ProtocoleObs.Lire("""{"op":2,"d":{"negotiatedRpcVersion":1}}"""));
     }
+
+    [Fact]
+    public void Decode_la_capture_d_une_source()
+    {
+        Assert.Equal(new byte[] { 0xFF, 0xD8, 0xFF }, ProtocoleObs.ImageDe("data:image/jpg;base64,/9j/"));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("data:image/jpg;base64,%%%")]
+    public void Capture_illisible_rien(string? donnees)
+    {
+        Assert.Null(ProtocoleObs.ImageDe(donnees));
+    }
 }
