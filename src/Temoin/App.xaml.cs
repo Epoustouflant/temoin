@@ -12,6 +12,7 @@ public partial class App : System.Windows.Application
     private readonly CancellationTokenSource _arret = new();
     private LiaisonObs _liaison = null!;
     private FenetreTemoin _fenetre = null!;
+    private GardienClips _clips = null!;
     private Forms.NotifyIcon _icone = null!;
     private Reglages _reglages = null!;
     private readonly Dictionary<Affichage, Forms.ToolStripMenuItem> _choixAffichage = [];
@@ -29,6 +30,7 @@ public partial class App : System.Windows.Application
         _reglages = Reglages.Charger(Reglages.CheminWindows);
         _liaison = new LiaisonObs(LireConfigObs, action => Dispatcher.BeginInvoke(action));
         _fenetre = new FenetreTemoin(_liaison, _reglages);
+        _clips = new GardienClips(_liaison, new FenetreClip(_reglages));
         _liaison.Change += MettreAJourIcone;
         CreerIcone();
         _fenetre.Redessiner();

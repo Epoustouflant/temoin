@@ -64,6 +64,16 @@ public class EnvoiClipTests
     }
 
     [Fact]
+    public void Tant_que_rien_n_est_ecrit_pas_de_tailles()
+    {
+        var envoi = new EnvoiClip();
+        envoi.Commencer(T0, "Paladins", TimeSpan.FromMinutes(20), 0);
+        envoi.Avancer(T0.AddSeconds(1), ecrit: 0, octetsSortie: Go);
+
+        Assert.Equal("20 min", envoi.Bandeau(T0.AddSeconds(1))!.Detail);
+    }
+
+    [Fact]
     public void Rien_de_change_rien_a_redessiner()
     {
         var envoi = new EnvoiClip();

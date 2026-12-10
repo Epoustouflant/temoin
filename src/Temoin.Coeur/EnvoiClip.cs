@@ -106,7 +106,7 @@ public sealed class EnvoiClip
     private Bandeau BandeauEnvoi()
     {
         var detail = Format.DureeClip(_duree);
-        if (_total > 0) detail += $" · {Format.Taille(_ecrit)} sur {Format.Taille(_total)}";
+        if (_ecrit > 0) detail += $" · {Format.Taille(_ecrit)} sur {Format.Taille(_total)}";
         var avancement = _total > 0 ? Math.Min(AvancementMaxEnvoi, (double)_ecrit / _total) : 0;
         return _jeu is null
             ? new Bandeau("Enregistrement du clip…", detail, "Vers le serveur", "", "", avancement, Ton.EnCours)
