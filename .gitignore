@@ -3,3 +3,6 @@ obj/
 *.user
 .vs/
 docs/maquette/*.ttf
+publi/
+.claude
+.mcp.json

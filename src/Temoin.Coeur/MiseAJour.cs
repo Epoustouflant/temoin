@@ -83,10 +83,11 @@ public sealed record Verification(VersionPubliee? Disponible, string? Erreur);
 /// une requête à api.github.com, puis le téléchargement de l'exe quand Léo l'installe. Le jeton
 /// (lecture seule du dépôt privé) n'est envoyé qu'à GitHub.
 /// </summary>
-public sealed class SourceMiseAJour(HttpClient http, string? jeton)
+public sealed class SourceMiseAJour(HttpClient http, string? jeton, string racineApi = SourceMiseAJour.ApiGitHub)
 {
+    public const string ApiGitHub = "https://api.github.com";
     public const string Depot = "Epoustouflant/temoin";
-    private const string Api = "https://api.github.com/repos/" + Depot;
+    private readonly string Api = $"{racineApi.TrimEnd('/')}/repos/{Depot}";
 
     public async Task<Verification> Verifier(Version actuelle, CancellationToken ct)
     {
