@@ -32,6 +32,21 @@ public static class ProtocoleObs
         NiveauxAudio = 1 << 16,
     }
 
+    /// <summary>Octets d'une capture de GetSourceScreenshot (« data:image/jpg;base64,… »), null si illisible.</summary>
+    public static byte[]? ImageDe(string? donnees)
+    {
+        if (string.IsNullOrEmpty(donnees)) return null;
+        var virgule = donnees.IndexOf(',');
+        try
+        {
+            return Convert.FromBase64String(donnees[(virgule + 1)..]);
+        }
+        catch (FormatException)
+        {
+            return null;
+        }
+    }
+
     public static string Authentification(string motDePasse, string sel, string defi)
     {
         var secret = Base64Sha256(motDePasse + sel);

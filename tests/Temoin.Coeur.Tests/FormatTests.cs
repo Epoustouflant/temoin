@@ -27,3 +27,17 @@ public class FormatTailleTests
         Assert.Equal(attendu, Format.Taille(octets));
     }
 }
+
+public class FormatDureeClipTests
+{
+    [Theory]
+    [InlineData(1200, "20 min")]
+    [InlineData(45, "45 s")]
+    [InlineData(200, "3 min 20 s")]
+    [InlineData(1199.6, "19 min 59 s")]
+    [InlineData(0, "0 s")]
+    public void Duree_du_clip_en_clair(double secondes, string attendu)
+    {
+        Assert.Equal(attendu, Format.DureeClip(TimeSpan.FromSeconds(secondes)));
+    }
+}

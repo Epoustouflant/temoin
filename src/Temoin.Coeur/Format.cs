@@ -10,6 +10,15 @@ public static class Format
         return $"{secondes / 60:00}:{secondes % 60:00}";
     }
 
+    /// <summary>Durée d'un clip, en clair : « 20 min », « 3 min 20 s », « 45 s ».</summary>
+    public static string DureeClip(TimeSpan duree)
+    {
+        var secondes = (int)Math.Max(0, Math.Floor(duree.TotalSeconds));
+        int minutes = secondes / 60, reste = secondes % 60;
+        if (minutes == 0) return $"{reste} s";
+        return reste == 0 ? $"{minutes} min" : $"{minutes} min {reste} s";
+    }
+
     private static readonly string[] Unites = ["o", "Ko", "Mo", "Go", "To"];
     private static readonly System.Globalization.CultureInfo Francais = new("fr-FR");
 
