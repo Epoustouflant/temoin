@@ -29,9 +29,6 @@
                 <Path x:Name="BarreMicro" Stroke="{StaticResource Alerte}" StrokeThickness="1.6" Data="M2,2 L14,14" Visibility="Collapsed"/>
               </Canvas>
             </Viewbox>
-            <TextBlock x:Name="TexteMicro" Text="silencieux" Margin="5,0,0,0" FontFamily="{StaticResource Police}"
-                       FontSize="15" FontWeight="Medium" Foreground="{StaticResource Alerte}"
-                       VerticalAlignment="Center" Visibility="Collapsed"/>
           </StackPanel>
         </StackPanel>
       </Border>
