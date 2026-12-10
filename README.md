@@ -26,8 +26,8 @@ Bahnschrift de Windows n'est pas versionnée).
      (`18:42`, jusqu'à 20:00) avec une ligne qui se remplit, icône du micro.
    - *Minimal* (`temoinB.png`) : un point rouge seul.
    - *Masqué*.
-   - Micro silencieux depuis un moment (Léo le coupe sur le casque) : icône barrée et
-     « silencieux » en orange (`temoinAmuet.png`).
+   - Micro coupé sur le casque : icône barrée en orange, sans texte (décidé le 2026-12-10 ;
+     `temoinAmuet.png` montre encore le mot « silencieux »).
 2. **Placer le témoin** (`placement.png`) : on le fait glisser n'importe où ; il s'aimante aux coins,
    au milieu des bords et au centre. Entrée valide, Échap annule, R le remet en haut. Position et
    affichage retenus entre deux lancements.

@@ -14,16 +14,25 @@ public class MicroTests
     }
 
     [Fact]
-    public void Coupe_sur_le_casque_silencieux_apres_le_delai()
+    public void Coupe_sur_le_casque_silencieux_en_une_seconde()
     {
-        // Le Sennheiser coupé envoie des zéros numériques.
+        // Le casque coupé envoie des zéros exacts (mesuré le 2026-12-10) ; ouvert, jamais.
         var micro = new Micro();
         micro.Niveau(T0, 0.05);
+        Assert.False(micro.Niveau(T0.AddSeconds(0.25), 0));
         Assert.False(micro.Niveau(T0.AddSeconds(1), 0));
-        Assert.False(micro.Niveau(T0.AddSeconds(10), 0));
-        Assert.True(micro.Niveau(T0.AddSeconds(11.5), 0)); // vrai = l'état vient de changer
+        Assert.True(micro.Niveau(T0.AddSeconds(1.25), 0)); // vrai = l'état vient de changer
         Assert.True(micro.Silencieux);
-        Assert.False(micro.Niveau(T0.AddSeconds(12), 0));   // pas de nouveau changement
+        Assert.False(micro.Niveau(T0.AddSeconds(1.5), 0));  // pas de nouveau changement
+    }
+
+    [Fact]
+    public void Niveau_infime_non_nul_silencieux_apres_dix_secondes()
+    {
+        var micro = new Micro();
+        micro.Niveau(T0, 0.000_01); // -100 dB
+        Assert.False(micro.Niveau(T0.AddSeconds(5), 0.000_01));
+        Assert.True(micro.Niveau(T0.AddSeconds(10), 0.000_01));
     }
 
     [Fact]

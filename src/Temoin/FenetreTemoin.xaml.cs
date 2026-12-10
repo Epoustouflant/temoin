@@ -70,7 +70,7 @@ public partial class FenetreTemoin : Window
             ? Visibility.Visible : Visibility.Collapsed;
         var muet = suivi.MicroSilencieux;
         IconeMicro.Stroke = (Brush)FindResource(muet ? "Alerte" : "Texte");
-        BarreMicro.Visibility = TexteMicro.Visibility = muet ? Visibility.Visible : Visibility.Collapsed;
+        BarreMicro.Visibility = muet ? Visibility.Visible : Visibility.Collapsed;
 
         var remplissage = suivi.Tampon.Remplissage(maintenant);
         Bande.Width = Plaque.ActualWidth * remplissage;
