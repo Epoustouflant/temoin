@@ -48,8 +48,16 @@ Bahnschrift de Windows n'est pas versionnée).
    active tant qu'il est ouvert. Jeu détecté, tampon en mémoire, niveau du micro, images perdues,
    serveur joignable et place libre, RAM du tampon ; réglages du témoin (affichage, position) ; 5
    derniers clips ; bouton pour ouvrir le dossier des clips.
+   Alt+F9, Échap, un clic hors du panneau ou Alt+Tab le ferment ; la main revient au jeu. Jeu : nom
+   de jeux.txt, comme le script OBS (« détecté par la capture de jeu » si la source `Jeu` capte une
+   image, sinon fenêtre au premier plan si c'est un jeu connu, sinon « Desktop »). Mémoire vive :
+   estimée par le débit du profil OBS (obs-websocket ne la donne pas), sur la limite `RecRBSize`.
 5. **Alertes** (`alertes.png`), seulement quand quelque chose cloche : serveur injoignable (clips
    impossibles), images perdues (encodeur qui ne suit pas), replay arrêté (OBS fermé).
+   Chacune s'affiche 10 s quand le problème apparaît et ne revient que s'il disparaît puis
+   réapparaît. Images perdues : au moins 1 % sur 5 min (après 1 min d'observation). Replay arrêté :
+   seulement s'il tournait, ou si OBS n'enregistre toujours pas une minute après le lancement.
+   Serveur : `C:\GeForceVideos` vérifié toutes les 30 s (5 s pour répondre).
 
 ## Construire et tester
 

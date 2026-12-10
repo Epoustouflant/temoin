@@ -10,7 +10,7 @@ namespace Temoin.Coeur;
 /// qu'OBS est fermé. Tout ce qui touche <see cref="Suivi"/> et les événements passe par
 /// <c>surFilUi</c> : l'interface n'a pas à se soucier des fils.
 /// </summary>
-public sealed class LiaisonObs(Func<ConfigObs> config, Action<Action> surFilUi)
+public sealed partial class LiaisonObs(Func<ConfigObs> config, Action<Action> surFilUi)
 {
     /// <summary>Type de la sortie du tampon ; son nom, lui, est traduit (« Tampon de relecture »).</summary>
     private const string TypeSortieTampon = "replay_buffer";
@@ -66,6 +66,7 @@ public sealed class LiaisonObs(Func<ConfigObs> config, Action<Action> surFilUi)
             {
                 var etaitConnecte = Suivi.Etat != EtatObs.Deconnecte;
                 Suivi.Deconnecte();
+                OublierPanneau();
                 if (etaitConnecte) Change?.Invoke();
             });
             try { await Task.Delay(DelaiReconnexion, arret); }
@@ -110,7 +111,12 @@ public sealed class LiaisonObs(Func<ConfigObs> config, Action<Action> surFilUi)
 
         var lecture = Lire(ws, arret);
         await Initialiser(arret);
+        await InitialiserPanneau(arret);
+        using var finSession = CancellationTokenSource.CreateLinkedTokenSource(arret);
+        var sondage = Sonder(finSession.Token);
         await lecture;
+        await finSession.CancelAsync();
+        await sondage;
     }
 
     private async Task Lire(ClientWebSocket ws, CancellationToken arret)

@@ -35,6 +35,7 @@ public partial class App : System.Windows.Application
         _liaison.Change += MettreAJourIcone;
         CreerIcone();
         _fenetre.Redessiner();
+        DemarrerPanneauEtAlertes();
         _ = _liaison.Executer(_arret.Token);
     }
 
@@ -86,6 +87,7 @@ public partial class App : System.Windows.Application
         foreach (var (a, item) in _choixAffichage) item.Checked = a == affichage;
         _reglages.Enregistrer(Reglages.CheminWindows);
         _fenetre.Appliquer(_reglages);
+        _panneau?.AfficherAffichage(affichage);
     }
 
     /// <summary>Ouvre le placement du témoin (menu de l'icône, panneau complet).</summary>

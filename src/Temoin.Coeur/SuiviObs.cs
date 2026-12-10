@@ -24,6 +24,8 @@ public sealed class SuiviObs
     public EtatObs Etat { get; private set; } = EtatObs.Deconnecte;
     public Tampon Tampon { get; } = new(TimeSpan.FromMinutes(20));
     public bool MicroSilencieux => _micro.Silencieux;
+    /// <summary>Dernière crête du micro (amplitude de 0 à 1), pour le niveau du panneau.</summary>
+    public double NiveauMicro { get; private set; }
 
     /// <param name="tamponActifDepuis">Durée de la sortie « Replay Buffer », null si elle est arrêtée.</param>
     /// <param name="micro">Nom de l'entrée audio du micro dans OBS, null si aucune.</param>
@@ -48,6 +50,7 @@ public sealed class SuiviObs
     {
         Tampon.Arreter();
         _micro = new Micro();
+        NiveauMicro = 0;
         Etat = EtatObs.Deconnecte;
     }
 
@@ -96,6 +99,7 @@ public sealed class SuiviObs
                     if (canal is JsonArray { Count: >= 2 } v) crete = Math.Max(crete, (double)v[1]!);
                 }
             }
+            NiveauMicro = crete;
             return _micro.Niveau(maintenant, crete);
         }
         return false;
