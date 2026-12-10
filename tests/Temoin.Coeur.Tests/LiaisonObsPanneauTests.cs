@@ -83,4 +83,29 @@ public class LiaisonObsPanneauTests
         arret.Cancel();
         await tache;
     }
+
+    [Fact]
+    public async Task Nomme_le_micro_meme_quand_l_interface_traite_les_messages_plus_tard()
+    {
+        // Sur le PC, surFilUi passe par Dispatcher.BeginInvoke : l'entrée du micro n'est pas encore connue
+        // quand la liaison demande le nom de son appareil.
+        await using var obs = new FauxObs { Supplement = ObsDuPc };
+        var config = new ConfigObs(true, obs.Port, FauxObs.MotDePasse);
+        using var arret = new CancellationTokenSource();
+        var fil = new SemaphoreSlim(1, 1);
+        var liaison = new LiaisonObs(() => config, a => _ = Task.Run(async () =>
+        {
+            await Task.Delay(100);
+            await fil.WaitAsync();
+            try { a(); } finally { fil.Release(); }
+        }));
+        var tache = liaison.Executer(arret.Token);
+
+        await Attendre(() => liaison.NomProfil is not null);
+        await Task.Delay(300);
+        Assert.Equal("Sennheiser Profile", liaison.NomMicro);
+
+        arret.Cancel();
+        await tache;
+    }
 }

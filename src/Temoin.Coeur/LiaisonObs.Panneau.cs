@@ -24,8 +24,10 @@ public sealed partial class LiaisonObs
 
     private async Task InitialiserPanneau(CancellationToken arret)
     {
+        // EntreeMicro n'est posée qu'au passage sur le fil de l'interface : on redemande l'entrée.
         string? nomMicro = null;
-        if (EntreeMicro is { } entree)
+        var entrees = await Demander("GetInputList", new JsonObject { ["inputKind"] = "wasapi_input_capture" }, arret);
+        if (entrees.Donnees["inputs"] is JsonArray { Count: > 0 } liste0 && (string?)liste0[0]?["inputName"] is { } entree)
         {
             var reglages = await Demander("GetInputSettings", new JsonObject { ["inputName"] = entree }, arret);
             var liste = await Demander("GetInputPropertiesListPropertyItems",
