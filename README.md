@@ -14,7 +14,13 @@ comme ShadowPlay, dans `C:\GeForceVideos\<Jeu>\<Jeu> AAAA.MM.JJ - HH.MM.SS.DVR.m
 par la source `Jeu` d'OBS, traduit par `obs/jeux.txt`.
 
 Sur le PC, les deux fichiers sont dans `%APPDATA%\obs-studio\scripts\`. Cette copie fait foi :
-toute modification passe par le dépôt, puis est recopiée sur le PC.
+toute modification passe par le dépôt, puis est recopiée sur le PC (et OBS relancé, ou le script
+rechargé dans Outils > Scripts).
+
+Pour l'overlay, le script annonce chaque clip dans `clip-en-cours.txt`, à côté de lui (OBS ne
+signale ni le début d'une sauvegarde ni le dossier du jeu) : `quand` et `jeu` dès Alt+F10, puis
+`source` (fichier écrit par OBS) et `fichier` (sa place une fois rangé), ou `erreur` (`tampon
+arrêté`, `rangement`).
 
 ## L'overlay à construire
 
@@ -32,7 +38,10 @@ Bahnschrift de Windows n'est pas versionnée).
    au milieu des bords et au centre. Entrée valide, Échap annule, R le remet en haut. Position et
    affichage retenus entre deux lancements.
 3. **Après Alt+F10** : bandeau d'envoi vers le serveur avec avancement (`clipcours.png`), puis « Clip
-   enregistré » avec miniature, durée, taille et dossier du jeu (`clip.png`), 4 s.
+   enregistré » avec miniature, durée, taille et dossier du jeu (`clip.png`), 4 s. Le bandeau prend
+   la place du témoin. Miniature : capture de la scène d'OBS à Alt+F10 ; avancement : taille du
+   fichier sur le partage face aux octets déjà donnés par le tampon. En orange : « Pas de clip »
+   (replay arrêté), « Clip enregistré, pas rangé », « Clip non enregistré » (envoi bloqué 1 min).
 4. **Panneau complet** (Alt+F9, `panneau2.png`) : au centre, jeu assombri et flouté derrière, souris
    active tant qu'il est ouvert. Jeu détecté, tampon en mémoire, niveau du micro, images perdues,
    serveur joignable et place libre, RAM du tampon ; réglages du témoin (affichage, position) ; 5
@@ -51,7 +60,8 @@ dotnet publish src/Temoin -c Release -o publi  # publi/Temoin.exe pour le PC (.N
 
 - `src/Temoin.Coeur` : logique sans interface (protocole et liaison obs-websocket, tampon, micro,
   réglages, formatage, placement), testée sous Linux, y compris contre un faux OBS local.
-- `src/Temoin` : app WPF Windows (fenêtre du témoin, icône de la zone de notification).
+- `src/Temoin` : app WPF Windows (fenêtre du témoin, bandeau du clip, icône de la zone de
+  notification).
 - Sur le PC : `%LOCALAPPDATA%\Programs\Temoin\Temoin.exe`. obs-websocket activé (port 4455, mot
   de passe d'OBS) ; il écoute sur toutes les interfaces, donc la règle de pare-feu « Témoin :
   obs-websocket local seulement » bloque le 4455 en entrée depuis le réseau.
