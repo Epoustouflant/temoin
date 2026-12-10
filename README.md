@@ -85,10 +85,30 @@ dès Alt+F10, puis `source` et `fichier` une fois rangé, ou `erreur` (`tampon a
 
 ### L'application
 
-Un seul `.exe`, sans installeur : télécharger `Temoin.exe` dans la dernière publication GitHub du
-dépôt (construite par la CI à chaque push sur main), le placer dans
-`%LOCALAPPDATA%\Programs\Temoin\Temoin.exe`, et mettre un raccourci vers lui dans `shell:startup`
-pour le lancer au démarrage de Windows. Les réglages sont dans `%APPDATA%\Temoin\reglages.json`.
+Un seul `.exe`, sans installeur, construit par la CI GitHub (ci-dessous) :
+
+1. Télécharger `Temoin.exe` de la dernière version :
+   <https://github.com/Epoustouflant/temoin/releases/latest/download/Temoin.exe>
+2. Le placer dans `%LOCALAPPDATA%\Programs\Temoin\Temoin.exe`, et le lancer : une icône à point
+   rouge apparaît dans la zone de notification.
+3. Pour le lancer au démarrage de Windows, un raccourci dans le dossier `shell:startup`. En
+   PowerShell :
+
+   ```powershell
+   $raccourci = (New-Object -ComObject WScript.Shell).CreateShortcut(
+       "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Startup\Témoin.lnk")
+   $raccourci.TargetPath = "$env:LOCALAPPDATA\Programs\Temoin\Temoin.exe"
+   $raccourci.Save()
+   ```
+
+Les réglages sont dans `%APPDATA%\Temoin\reglages.json`.
+
+### La CI GitHub
+
+À chaque push sur main (hors `docs/`, `obs/` et Markdown), `.github/workflows/publier.yml` lance
+les tests, construit `Temoin.exe` et le publie dans une version GitHub `v0.1.N`, avec la liste des
+commits depuis la précédente. N est le numéro du run ; majeure et mineure viennent de
+`src/Temoin/Temoin.csproj`. Une pull request construit l'exe sans le publier (artefact du run).
 
 ### Mises à jour
 
@@ -96,11 +116,9 @@ Témoin cherche une nouvelle version une minute après le lancement, puis chaque
 par « Rechercher une mise à jour » dans le menu de l'icône. Une version plus récente s'annonce une
 fois par une bulle, et le menu propose « Installer la version 0.1.N ». Rien ne s'installe seul : au
 clic, l'exe est téléchargé, vérifié (taille et empreinte SHA-256 données par GitHub), mis à la place
-de l'ancien, et Témoin se relance.
+de l'ancien, et Témoin se relance dans la foulée.
 
-Le dépôt étant privé, l'API de GitHub demande un jeton : un jeton *fine-grained* limité au dépôt
-`Epoustouflant/temoin`, permission *Contents : Read-only* et rien d'autre, collé dans
-`%APPDATA%\Temoin\jeton-github.txt`. Il n'est envoyé qu'à api.github.com.
+La vérification interroge l'API publique de GitHub, sans compte ni jeton : le dépôt est public.
 
 ## Utilisation
 
@@ -129,10 +147,7 @@ pas les clics (sauf panneau et placement ouverts). Branchée sur OBS par obs-web
 - `src/Temoin` : app WPF Windows (témoin, bandeau du clip, panneau, alertes, placement, icône de la
   zone de notification).
 - `obs/` : source du script OBS, à recopier sur le PC.
-- `.github/workflows/publier.yml` : à chaque push sur main (hors `docs/`, `obs/` et Markdown), tests
-  puis `Temoin.exe` publié sur GitHub, tag `v0.1.N` (N = numéro du run ; majeure et mineure dans
-  `src/Temoin/Temoin.csproj`), avec les commits depuis la précédente. Une pull request construit
-  l'exe sans le publier.
+- `.github/workflows/publier.yml` : la CI qui publie `Temoin.exe` (voir « La CI GitHub »).
 - `docs/maquette/` : les maquettes qui font référence (`maquette.html` produit les PNG ; la police
   Bahnschrift de Windows n'est pas versionnée). `temoinAmuet.png` montre encore le mot
   « silencieux », retiré depuis : l'icône barrée suffit.
