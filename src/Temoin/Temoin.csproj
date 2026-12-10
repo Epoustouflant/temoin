@@ -18,12 +18,11 @@
     <Product>Témoin</Product>
     <Version>0.1.0</Version>
 
-    <!-- Un seul .exe, sans .NET à installer sur le PC. -->
+    <!-- Un seul .exe de 234 Ko, appuyé sur le .NET Desktop 10 installé sur le PC : moitié moins de
+         mémoire qu'un exe autonome (86 Mo contre 169 Mo privés, mesuré le 2026-12-10). -->
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
-    <SelfContained>true</SelfContained>
+    <SelfContained>false</SelfContained>
     <PublishSingleFile>true</PublishSingleFile>
-    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
-    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
     <DebugType>embedded</DebugType>
   </PropertyGroup>
 

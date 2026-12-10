@@ -11,6 +11,11 @@
     <SolidColorBrush x:Key="Ok" Color="#7CE0B5"/>
     <SolidColorBrush x:Key="Alerte" Color="#FFB020"/>
     <SolidColorBrush x:Key="Filet" Color="#1AFFFFFF"/>
+    <RadialGradientBrush x:Key="LueurRec">
+      <GradientStop Color="#99FF3B3B" Offset="0"/>
+      <GradientStop Color="#40FF3B3B" Offset="0.45"/>
+      <GradientStop Color="#00FF3B3B" Offset="1"/>
+    </RadialGradientBrush>
     <FontFamily x:Key="Police">Bahnschrift SemiCondensed, Bahnschrift, Segoe UI</FontFamily>
   </Application.Resources>
 </Application>

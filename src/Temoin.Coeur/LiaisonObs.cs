@@ -112,8 +112,12 @@ public sealed class LiaisonObs(Func<ConfigObs> config, Action<Action> surFilUi)
 
     private async Task Lire(ClientWebSocket ws, CancellationToken arret)
     {
+        var releves = 0;
         while (await Recevoir(ws, arret) is { } texte)
         {
+            // OBS envoie les niveaux audio 20 fois par seconde ; 4 suffisent pour repérer un
+            // micro coupé depuis 10 s. Les autres sont écartés avant toute lecture du JSON.
+            if (texte.Contains("\"InputVolumeMeters\"", StringComparison.Ordinal) && ++releves % 5 != 0) continue;
             switch (ProtocoleObs.Lire(texte))
             {
                 case MessageObs.Reponse rep:

@@ -12,11 +12,11 @@
     <Grid x:Name="Encoche">
       <Border x:Name="Plaque" Background="{StaticResource Plaque}" CornerRadius="0,0,10,10" Padding="12,7,14,8">
         <StackPanel Orientation="Horizontal">
-          <Ellipse x:Name="Point" Width="9" Height="9" Fill="{StaticResource Rec}" VerticalAlignment="Center" Margin="0,0,12,0">
-            <Ellipse.Effect>
-              <DropShadowEffect x:Name="Lueur" Color="#FF3B3B" BlurRadius="8" ShadowDepth="0" Opacity="1"/>
-            </Ellipse.Effect>
-          </Ellipse>
+          <!-- Lueur en dégradé plutôt qu'en effet : un effet force le rendu logiciel à chaque redessin. -->
+          <Grid Width="9" Height="9" VerticalAlignment="Center" Margin="0,0,12,0">
+            <Ellipse x:Name="Lueur" Width="21" Height="21" Margin="-6" Fill="{StaticResource LueurRec}" IsHitTestVisible="False"/>
+            <Ellipse x:Name="Point" Width="9" Height="9" Fill="{StaticResource Rec}"/>
+          </Grid>
           <TextBlock x:Name="Texte" FontFamily="{StaticResource Police}" FontSize="15" FontWeight="SemiBold"
                      Foreground="{StaticResource Texte}" Typography.NumeralAlignment="Tabular"
                      VerticalAlignment="Center" Text="Replay · 00:00"/>
@@ -42,12 +42,9 @@
 
     <!-- Minimal : un point rouge seul (temoinB.png). -->
     <Grid x:Name="PointSeul" Margin="10" Visibility="Collapsed">
+      <Ellipse x:Name="LueurMinimal" Width="30" Height="30" Margin="-6" Fill="{StaticResource LueurRec}"/>
       <Ellipse Width="18" Height="18" Fill="#73000000"/>
-      <Ellipse x:Name="PointMinimal" Width="12" Height="12" Fill="{StaticResource Rec}">
-        <Ellipse.Effect>
-          <DropShadowEffect x:Name="LueurMinimal" Color="#FF3B3B" BlurRadius="10" ShadowDepth="0" Opacity="1"/>
-        </Ellipse.Effect>
-      </Ellipse>
+      <Ellipse x:Name="PointMinimal" Width="12" Height="12" Fill="{StaticResource Rec}"/>
     </Grid>
   </Grid>
 </Window>

@@ -46,12 +46,15 @@ Depuis leo-server (SDK .NET 10 dans `~/.dotnet`, sans root) :
 
 ```sh
 dotnet test                                    # logique : src/Temoin.Coeur, tests/
-dotnet publish src/Temoin -c Release -o publi  # publi/Temoin.exe, autonome, pour le PC
+dotnet publish src/Temoin -c Release -o publi  # publi/Temoin.exe pour le PC (.NET Desktop 10 requis)
 ```
 
 - `src/Temoin.Coeur` : logique sans interface (protocole et liaison obs-websocket, tampon, micro,
   réglages, formatage, placement), testée sous Linux, y compris contre un faux OBS local.
 - `src/Temoin` : app WPF Windows (fenêtre du témoin, icône de la zone de notification).
+- Sur le PC : `%LOCALAPPDATA%\Programs\Temoin\Temoin.exe`. obs-websocket activé (port 4455, mot
+  de passe d'OBS) ; il écoute sur toutes les interfaces, donc la règle de pare-feu « Témoin :
+  obs-websocket local seulement » bloque le 4455 en entrée depuis le réseau.
 - Réglages du témoin : `%APPDATA%\Temoin\reglages.json`. Mot de passe d'obs-websocket : lu dans la
   config d'OBS du PC à chaque connexion, jamais recopié.
 
