@@ -2,22 +2,15 @@ using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Input;
-using System.Windows.Interop;
 using System.Windows.Threading;
 using Temoin.Coeur;
-using System.ComponentModel;
-using System.Drawing;
-using System.Drawing.Imaging;
-using System.Runtime.InteropServices;
-using System.Windows.Media.Imaging;
 using Brush = System.Windows.Media.Brush;
-using Forms = System.Windows.Forms;
 
 namespace Temoin;
 
 /// <summary>
-/// Panneau complet (Alt+Z, panneau2.png) : au centre de l'écran, le jeu assombri et flouté
-/// derrière. Il prend la souris et le clavier tant qu'il est ouvert, puis rend la main à la
+/// Panneau complet (Alt+Z, panneau2.png) : au centre de l'écran, le jeu assombri derrière, en
+/// direct. Il prend la souris et le clavier tant qu'il est ouvert, puis rend la main à la
 /// fenêtre qui l'avait. Créé à l'ouverture et détruit à la fermeture : fermé, il ne coûte rien.
 /// </summary>
 public partial class FenetrePanneau : Window
@@ -55,11 +48,6 @@ public partial class FenetrePanneau : Window
             _liaison.Statistiques -= RedessinerSiOuvert;
             _serveur.Change -= RedessinerSiOuvert;
         };
-        // Sans capture de l'écran (refusée), le flou de Windows, plus fort que la maquette.
-        SourceInitialized += (_, _) =>
-        {
-            if (Fond.Source is null) Natif.FlouterDerriere(new WindowInteropHelper(this).Handle);
-        };
         KeyDown += (_, e) =>
         {
             if (e.Key == Key.Escape) Fermer();
@@ -78,7 +66,6 @@ public partial class FenetrePanneau : Window
         Top = 0;
         Width = SystemParameters.PrimaryScreenWidth;
         Height = SystemParameters.PrimaryScreenHeight;
-        Fond.Source = CapturerEcran();
         AfficherJeu(jeu);
         AfficherAffichage(affichage);
         Redessiner();
@@ -112,36 +99,6 @@ public partial class FenetrePanneau : Window
         _fermeture = true;
         Close();
         if (rendreLaMain && _precedente != 0 && Natif.IsWindow(_precedente)) Natif.SetForegroundWindow(_precedente);
-    }
-
-    /// <summary>
-    /// L'écran principal tel qu'il est avant l'ouverture, flouté ensuite par l'image (une fois, pas
-    /// de rendu continu). Le flou de Windows derrière une fenêtre a un rayon fixe, bien plus fort que
-    /// la maquette ; en échange, le jeu reste figé derrière le panneau tant qu'il est ouvert.
-    /// </summary>
-    private static BitmapSource? CapturerEcran()
-    {
-        try
-        {
-            var zone = Forms.Screen.PrimaryScreen!.Bounds;
-            using var image = new Bitmap(zone.Width, zone.Height, PixelFormat.Format32bppRgb);
-            using (var g = Graphics.FromImage(image)) g.CopyFromScreen(zone.Location, System.Drawing.Point.Empty, zone.Size);
-            var hbitmap = image.GetHbitmap();
-            try
-            {
-                var source = Imaging.CreateBitmapSourceFromHBitmap(hbitmap, 0, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
-                source.Freeze();
-                return source;
-            }
-            finally
-            {
-                Natif.DeleteObject(hbitmap);
-            }
-        }
-        catch (Exception e) when (e is Win32Exception or ExternalException or ArgumentException)
-        {
-            return null;
-        }
     }
 
     private void RedessinerSiOuvert()

@@ -32,7 +32,7 @@ enregistré » (envoi bloqué depuis 1 min).
 
 ### Un panneau complet
 
-**Alt+Z** ouvre le panneau au centre de l'écran, jeu assombri et flouté derrière :
+**Alt+Z** ouvre le panneau au centre de l'écran, jeu assombri derrière, en direct (sans flou) :
 
 - jeu détecté, tampon en mémoire et sa RAM, niveau du micro, images perdues par l'encodeur,
   serveur joignable et place libre ;
