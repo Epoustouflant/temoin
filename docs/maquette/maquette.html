@@ -110,7 +110,7 @@ const v=new URLSearchParams(location.search).get('v');
 const B=document.body;
 const add=h=>B.insertAdjacentHTML('beforeend',h);
 if(v==='temoinA'){B.className='cod';add(`<div class="encoche"><span class="pt"></span><span class="num">Replay · 18:42</span><span class="sep"></span><span class="micro actif">${micOn}</span><span class="bande" style="width:93%"></span></div>`)}
-if(v==='temoinAmuet'){B.className='cod';add(`<div class="encoche"><span class="pt"></span><span class="num">Replay · 20:00</span><span class="sep"></span><span class="micro muet">${micOff} silencieux</span><span class="bande" style="width:100%"></span></div>`)}
+if(v==='temoinAmuet'){B.className='cod';add(`<div class="encoche"><span class="pt"></span><span class="num">Replay · 20:00</span><span class="sep"></span><span class="micro muet">${micOff}</span><span class="bande" style="width:100%"></span></div>`)}
 if(v==='temoinB'){B.className='cod';add(`<div class="point"></div>`)}
 if(v==='clip'){B.className='fc';add(`<div class="toast"><img src="fc.jpg" alt=""><div><h2>Clip enregistré</h2><p><span class="num">20 min · 2,3 Go</span><br>Rangé dans <span class="dossier">EA SPORTS FC 26</span></p></div><div class="barre"><i></i></div></div>`)}
 if(v==='clipcours'){B.className='fc';add(`<div class="toast"><img src="fc.jpg" alt=""><div><h2>Enregistrement du clip…</h2><p><span class="num">20 min · 1,4 Go sur 2,3 Go</span><br>Vers <span class="dossier" style="color:var(--texte)">EA SPORTS FC 26</span> sur le serveur</p></div><div class="barre"><i style="width:61%;background:var(--texte)"></i></div></div>`)}

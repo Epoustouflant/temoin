@@ -26,8 +26,8 @@ Bahnschrift de Windows n'est pas versionnée).
      (`18:42`, jusqu'à 20:00) avec une ligne qui se remplit, icône du micro.
    - *Minimal* (`temoinB.png`) : un point rouge seul.
    - *Masqué*.
-   - Micro silencieux depuis un moment (Léo le coupe sur le casque) : icône barrée et
-     « silencieux » en orange (`temoinAmuet.png`).
+   - Micro coupé sur le casque : icône barrée en orange, sans texte (décidé le 2026-12-10 ;
+     `temoinAmuet.png` montre encore le mot « silencieux »).
 2. **Placer le témoin** (`placement.png`) : on le fait glisser n'importe où ; il s'aimante aux coins,
    au milieu des bords et au centre. Entrée valide, Échap annule, R le remet en haut. Position et
    affichage retenus entre deux lancements.
@@ -39,6 +39,24 @@ Bahnschrift de Windows n'est pas versionnée).
    derniers clips ; bouton pour ouvrir le dossier des clips.
 5. **Alertes** (`alertes.png`), seulement quand quelque chose cloche : serveur injoignable (clips
    impossibles), images perdues (encodeur qui ne suit pas), replay arrêté (OBS fermé).
+
+## Construire et tester
+
+Depuis leo-server (SDK .NET 10 dans `~/.dotnet`, sans root) :
+
+```sh
+dotnet test                                    # logique : src/Temoin.Coeur, tests/
+dotnet publish src/Temoin -c Release -o publi  # publi/Temoin.exe pour le PC (.NET Desktop 10 requis)
+```
+
+- `src/Temoin.Coeur` : logique sans interface (protocole et liaison obs-websocket, tampon, micro,
+  réglages, formatage, placement), testée sous Linux, y compris contre un faux OBS local.
+- `src/Temoin` : app WPF Windows (fenêtre du témoin, icône de la zone de notification).
+- Sur le PC : `%LOCALAPPDATA%\Programs\Temoin\Temoin.exe`. obs-websocket activé (port 4455, mot
+  de passe d'OBS) ; il écoute sur toutes les interfaces, donc la règle de pare-feu « Témoin :
+  obs-websocket local seulement » bloque le 4455 en entrée depuis le réseau.
+- Réglages du témoin : `%APPDATA%\Temoin\reglages.json`. Mot de passe d'obs-websocket : lu dans la
+  config d'OBS du PC à chaque connexion, jamais recopié.
 
 ## Choix techniques
 

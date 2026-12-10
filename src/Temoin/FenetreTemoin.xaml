@@ -1,0 +1,47 @@
+<Window x:Class="Temoin.FenetreTemoin"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Témoin"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        Topmost="True" ShowInTaskbar="False" ShowActivated="False" Focusable="False"
+        ResizeMode="NoResize" SizeToContent="WidthAndHeight"
+        UseLayoutRounding="True" SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Display">
+  <Grid>
+    <!-- Détaillé : encoche collée au bord (temoinA.png, temoinAmuet.png). -->
+    <Grid x:Name="Encoche">
+      <Border x:Name="Plaque" Background="{StaticResource Plaque}" CornerRadius="0,0,10,10" Padding="12,7,14,8">
+        <StackPanel Orientation="Horizontal">
+          <!-- Lueur en dégradé plutôt qu'en effet : un effet force le rendu logiciel à chaque redessin. -->
+          <Grid Width="9" Height="9" VerticalAlignment="Center" Margin="0,0,12,0">
+            <Ellipse x:Name="Lueur" Width="21" Height="21" Margin="-6" Fill="{StaticResource LueurRec}" IsHitTestVisible="False"/>
+            <Ellipse x:Name="Point" Width="9" Height="9" Fill="{StaticResource Rec}"/>
+          </Grid>
+          <TextBlock x:Name="Texte" FontFamily="{StaticResource Police}" FontSize="15" FontWeight="SemiBold"
+                     Foreground="{StaticResource Texte}" Typography.NumeralAlignment="Tabular"
+                     VerticalAlignment="Center" Text="Replay · 00:00"/>
+          <StackPanel x:Name="Micro" Orientation="Horizontal" VerticalAlignment="Center">
+            <Rectangle Width="1" Height="14" Fill="{StaticResource Filet}" Margin="12,0"/>
+            <Viewbox Width="13" Height="13" VerticalAlignment="Center">
+              <Canvas Width="16" Height="16">
+                <Path x:Name="IconeMicro" Stroke="{StaticResource Texte}" StrokeThickness="1.6"
+                      Data="M8,1.5 L8,1.5 A2.5,2.5 0 0 1 10.5,4 L10.5,7 A2.5,2.5 0 0 1 5.5,7 L5.5,4 A2.5,2.5 0 0 1 8,1.5 Z M3,7.5 A5,5 0 0 0 13,7.5 M8,12.5 L8,14.5"/>
+                <Path x:Name="BarreMicro" Stroke="{StaticResource Alerte}" StrokeThickness="1.6" Data="M2,2 L14,14" Visibility="Collapsed"/>
+              </Canvas>
+            </Viewbox>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+      <!-- Ligne qui se remplit avec le tampon. -->
+      <Rectangle x:Name="Bande" Height="2" HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                 Fill="{StaticResource Rec}" Opacity="0.9" Width="0"/>
+    </Grid>
+
+    <!-- Minimal : un point rouge seul (temoinB.png). -->
+    <Grid x:Name="PointSeul" Margin="10" Visibility="Collapsed">
+      <Ellipse x:Name="LueurMinimal" Width="30" Height="30" Margin="-6" Fill="{StaticResource LueurRec}"/>
+      <Ellipse Width="18" Height="18" Fill="#73000000"/>
+      <Ellipse x:Name="PointMinimal" Width="12" Height="12" Fill="{StaticResource Rec}"/>
+    </Grid>
+  </Grid>
+</Window>

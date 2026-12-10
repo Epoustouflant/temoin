@@ -1,0 +1,21 @@
+<Application x:Class="Temoin.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             ShutdownMode="OnExplicitShutdown">
+  <Application.Resources>
+    <!-- Couleurs des maquettes (docs/maquette/maquette.html). -->
+    <SolidColorBrush x:Key="Plaque" Color="#CC12141A"/>
+    <SolidColorBrush x:Key="Texte" Color="#EEF1F5"/>
+    <SolidColorBrush x:Key="Doux" Color="#9AA3AF"/>
+    <SolidColorBrush x:Key="Rec" Color="#FF3B3B"/>
+    <SolidColorBrush x:Key="Ok" Color="#7CE0B5"/>
+    <SolidColorBrush x:Key="Alerte" Color="#FFB020"/>
+    <SolidColorBrush x:Key="Filet" Color="#1AFFFFFF"/>
+    <RadialGradientBrush x:Key="LueurRec">
+      <GradientStop Color="#99FF3B3B" Offset="0"/>
+      <GradientStop Color="#40FF3B3B" Offset="0.45"/>
+      <GradientStop Color="#00FF3B3B" Offset="1"/>
+    </RadialGradientBrush>
+    <FontFamily x:Key="Police">Bahnschrift SemiCondensed, Bahnschrift, Segoe UI</FontFamily>
+  </Application.Resources>
+</Application>

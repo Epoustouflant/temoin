@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <!-- Compilable depuis leo-server (Linux) : l'exe ne tourne que sur le PC. -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- WinForms ne sert qu'à l'icône de notification : la résolution est réglée par app.manifest. -->
+    <NoWarn>$(NoWarn);WFO0003</NoWarn>
+    <AssemblyName>Temoin</AssemblyName>
+    <RootNamespace>Temoin</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Product>Témoin</Product>
+    <Version>0.1.0</Version>
+
+    <!-- Un seul .exe de 234 Ko, appuyé sur le .NET Desktop 10 installé sur le PC : moitié moins de
+         mémoire qu'un exe autonome (86 Mo contre 169 Mo privés, mesuré le 2026-12-10). -->
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Temoin.Coeur\Temoin.Coeur.csproj" />
+  </ItemGroup>
+
+</Project>
