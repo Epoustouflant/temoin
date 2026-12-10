@@ -29,6 +29,8 @@ public partial class FenetrePanneau : Window
 
     public event Action<Affichage>? AffichageChoisi;
     public event Action? PlacementDemande;
+    /// <summary>Bouton de la mise à jour : vérifier, ou installer la version disponible.</summary>
+    public event Action? MiseAJourDemandee;
 
     internal FenetrePanneau(LiaisonObs liaison, ServeurClips serveur)
     {
@@ -189,6 +191,23 @@ public partial class FenetrePanneau : Window
         var choix = sender == Minimal ? Affichage.Minimal : sender == Masque ? Affichage.Masque : Affichage.Detaille;
         AffichageChoisi?.Invoke(choix);
     }
+
+    public void AfficherMiseAJour(EtatMiseAJour etat)
+    {
+        var d = etat.Decrire(DateTimeOffset.Now);
+        VersionTemoin.Text = etat.Version;
+        Valeur(LigneMiseAJour, d.Texte, d.Ton switch
+        {
+            TonMiseAJour.Ok => "Ok",
+            TonMiseAJour.Alerte => "Alerte",
+            _ => "Doux",
+        });
+        LigneMiseAJour.ToolTip = d.Texte;
+        BoutonMiseAJour.Visibility = d.Bouton is null ? Visibility.Collapsed : Visibility.Visible;
+        BoutonMiseAJour.Content = d.Bouton;
+    }
+
+    private void MiseAJour_Clic(object sender, RoutedEventArgs e) => MiseAJourDemandee?.Invoke();
 
     private void Placer_Clic(object sender, RoutedEventArgs e)
     {

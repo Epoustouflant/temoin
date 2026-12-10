@@ -12,7 +12,7 @@ seule exception, une vérification par jour des mises à jour sur GitHub.
 ### Un témoin permanent
 
 Une petite encoche collée à un bord de l'écran, qui ne prend jamais les clics ni le focus. Trois
-affichages au choix, dans le menu de l'icône ou dans le panneau :
+affichages au choix, dans le panneau (Alt+Z) :
 
 - **Détaillé** : point rouge, durée en mémoire (`18:42`, jusqu'à 20:00) avec une ligne qui se
   remplit, icône du micro.
@@ -37,9 +37,12 @@ enregistré » (envoi bloqué depuis 1 min).
 - jeu détecté, tampon en mémoire et sa RAM, niveau du micro, images perdues par l'encodeur,
   serveur joignable et place libre ;
 - réglages du témoin (affichage, position) ;
-- les 5 derniers clips, tous jeux confondus, et un bouton pour ouvrir le dossier des clips.
+- les 5 derniers clips, tous jeux confondus, et un bouton pour ouvrir le dossier des clips ;
+- la version de Témoin, avec « Vérifier » ou « Installer » quand une nouvelle version est publiée.
 
-Alt+Z, Échap, un clic hors du panneau ou Alt+Tab le ferment, et la main revient au jeu.
+Alt+Z, Échap, un clic hors du panneau ou Alt+Tab le ferment, et la main revient au jeu. Un clic sur
+l'icône de la zone de notification l'ouvre aussi ; son menu ne garde que « Ouvrir le panneau » et
+« Quitter ».
 
 ![Le panneau](docs/maquette/panneau2.png)
 
@@ -56,7 +59,7 @@ réapparaît :
 
 ### Placer le témoin où on veut
 
-« Placer le témoin… » dans le menu de l'icône : on fait glisser le témoin n'importe où dans la zone
+« Placer le témoin » dans le panneau (Alt+Z) : on fait glisser le témoin n'importe où dans la zone
 de travail. Il s'aimante aux coins, au milieu des bords et au centre, et un guide vert montre
 l'aimant pris. Entrée valide, Échap annule, R le remet en haut. Position et affichage sont retenus
 entre deux lancements.
@@ -121,8 +124,9 @@ la liste des commits depuis la précédente. N est le numéro du run ; majeure e
 ### Mises à jour
 
 Témoin cherche une nouvelle version une minute après le lancement, puis chaque jour, et à la demande
-par « Rechercher une mise à jour » dans le menu de l'icône. Une version plus récente s'annonce une
-fois par une bulle, et le menu propose « Installer la version 0.1.N ». Rien ne s'installe seul : au
+depuis le panneau (Alt+Z), qui montre la version de Témoin et un bouton « Vérifier ». Une version
+plus récente s'annonce une fois par une bulle, et le panneau propose « Installer ». Rien ne s'installe
+seul : au
 clic, l'exe est téléchargé, vérifié (taille et empreinte SHA-256 données par GitHub), mis à la place
 de l'ancien dans `%LOCALAPPDATA%\Programs\Temoin\`, et Témoin se relance dans la foulée. L'installeur
 n'est utile qu'à la première installation (relancé plus tard, il remplace l'exe de la même façon).
@@ -135,8 +139,8 @@ La vérification interroge l'API publique de GitHub, sans compte ni jeton : le d
 | --- | --- |
 | Sauver les dernières minutes | **Alt+F10** |
 | Ouvrir ou fermer le panneau | **Alt+Z** |
-| Changer l'affichage du témoin, le placer, quitter | clic droit sur l'icône de la zone de notification |
-| Mettre à jour | clic droit sur l'icône > Rechercher une mise à jour, ou Installer la version… |
+| Changer l'affichage du témoin, le placer, mettre à jour | dans le panneau (**Alt+Z**, ou clic sur l'icône de la zone de notification) |
+| Quitter | clic droit sur l'icône > Quitter |
 
 ## Limites
 

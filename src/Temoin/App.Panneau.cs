@@ -51,6 +51,12 @@ public partial class App
         _memoireTampon = ProfilObs.Lire(ProfilObs.DossierProfilsWindows, profil);
     }
 
+    /// <summary>Depuis l'icône : une fois son menu refermé, sinon le panneau perd aussitôt le focus.</summary>
+    private void OuvrirPanneauPlusTard() => Dispatcher.BeginInvoke(() =>
+    {
+        if (_panneau is null) BasculerPanneau();
+    }, DispatcherPriority.ApplicationIdle);
+
     private void BasculerPanneau()
     {
         if (_panneau is not null)
@@ -67,10 +73,15 @@ public partial class App
 
         var panneau = _panneau = new FenetrePanneau(_liaison, _serveur) { MemoireTampon = _memoireTampon };
         panneau.AffichageChoisi += ChoisirAffichage;
+        panneau.MiseAJourDemandee += () => _ = AgirMiseAJour();
+        void RedessinerMiseAJour() => panneau.AfficherMiseAJour(EtatMiseAJour);
+        MiseAJourChange += RedessinerMiseAJour;
+        RedessinerMiseAJour();
         // Après la fermeture du panneau, comme depuis le menu de l'icône.
         panneau.PlacementDemande += () => Dispatcher.BeginInvoke(OuvrirPlacement, DispatcherPriority.ApplicationIdle);
         panneau.Closed += (_, _) =>
         {
+            MiseAJourChange -= RedessinerMiseAJour;
             _panneau = null;
             ConstaterAlertes();
         };

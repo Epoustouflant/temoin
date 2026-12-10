@@ -94,6 +94,9 @@ kbd{font-family:inherit;font-size:12px;color:var(--texte);padding:2px 6px;border
 .reglage{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:15px}
 .bouton{display:inline-block;padding:8px 14px;border-radius:8px;border:1px solid var(--filet);font-size:14px}
 .panneau2 .touches{margin-top:20px;padding-top:14px;border-top:1px solid var(--filet)}
+.version{display:flex;align-items:center;gap:12px;margin-top:22px;font-size:15px}
+.version .etat{flex:1;font-size:14px;color:var(--doux)}
+.version .etat.ok{color:var(--ok)}
 /* Placement */
 .place-voile{position:absolute;inset:0;background:rgba(8,10,14,.35)}
 .grille{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:80px 80px}
@@ -161,6 +164,36 @@ if(v==='panneau2'){B.className='pal';add(`<div class="voile"></div><div class="p
 </ul>
 <span class="bouton">Ouvrir le dossier des clips</span>
 </div></div>
+<div class="touches"><span><kbd>Alt F10</kbd>Enregistrer</span><span><kbd>Alt Z</kbd>Fermer</span><span>Souris active tant que le panneau est ouvert</span></div>
+</div>`)}
+// Panneau v3 : la mise à jour de Témoin, sous les deux colonnes (pas dans le menu de l'icône).
+if(v==='panneau3'||v==='panneau3maj'){B.className='pal';const maj=v==='panneau3maj';add(`<div class="voile" style="backdrop-filter:none"></div><div class="panneau2">
+<header><h2>Paladins</h2><span>détecté par la capture de jeu</span></header>
+<div class="cols"><div>
+<div class="memoire"><div class="l"><span>En mémoire</span><b class="num">20:00 / 20:00</b></div><div class="jauge"><i></i></div></div>
+<dl>
+<dt>Micro</dt><dd><span class="niveau"><i></i><i></i><i></i><i class="off"></i><i class="off"></i></span>Sennheiser Profile</dd>
+<dt>Encodeur</dt><dd class="ok num">0 image perdue</dd>
+<dt>Serveur</dt><dd class="ok num">joignable, 1,2 To libres</dd>
+<dt>Mémoire vive</dt><dd class="num">2,3 Go sur 5 Go</dd>
+</dl>
+<h3>Témoin en jeu</h3>
+<div class="reglage"><span>Affichage</span><span class="seg"><span class="on">Détaillé</span><span>Minimal</span><span>Masqué</span></span></div>
+<div class="reglage"><span>Position</span><span class="bouton">Placer le témoin</span></div>
+</div><div>
+<h3>Derniers clips</h3>
+<ul class="clips">
+<li><span>Paladins</span><span class="num">aujourd'hui 21:14, 2,1 Go</span></li>
+<li><span>EA SPORTS FC 26</span><span class="num">hier 22:46, 2,3 Go</span></li>
+<li><span>Desktop</span><span class="num">hier 17:03, 17 Mo</span></li>
+<li><span>Call of Duty</span><span class="num">lun. 20:31, 2,2 Go</span></li>
+<li><span>Paladins</span><span class="num">lun. 19:02, 2,0 Go</span></li>
+</ul>
+<span class="bouton">Ouvrir le dossier des clips</span>
+</div></div>
+<div class="version"><span>Témoin 0.1.4</span>${maj
+  ? '<span class="etat ok num">version 0.1.5 disponible</span><span class="bouton">Installer</span>'
+  : '<span class="etat num">à jour, vérifiée aujourd\'hui 21:12</span><span class="bouton">Vérifier</span>'}</div>
 <div class="touches"><span><kbd>Alt F10</kbd>Enregistrer</span><span><kbd>Alt Z</kbd>Fermer</span><span>Souris active tant que le panneau est ouvert</span></div>
 </div>`)}
 if(v==='placement'){B.className='cod';add(`<div class="place-voile"></div><div class="grille"></div>

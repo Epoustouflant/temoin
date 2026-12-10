@@ -16,7 +16,6 @@ public partial class App : System.Windows.Application
     private Forms.NotifyIcon _icone = null!;
     private Reglages _reglages = null!;
     private FenetrePlacement? _placement;
-    private readonly Dictionary<Affichage, Forms.ToolStripMenuItem> _choixAffichage = [];
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -53,24 +52,14 @@ public partial class App : System.Windows.Application
 
     private void CreerIcone()
     {
+        // Le reste (affichage, position, mise à jour) est dans le panneau.
         var menu = new Forms.ContextMenuStrip();
-        foreach (var (affichage, libelle) in new[]
-                 {
-                     (Affichage.Detaille, "Témoin détaillé"),
-                     (Affichage.Minimal, "Témoin minimal"),
-                     (Affichage.Masque, "Témoin masqué"),
-                 })
-        {
-            var item = new Forms.ToolStripMenuItem(libelle) { Checked = _reglages.Affichage == affichage };
-            item.Click += (_, _) => ChoisirAffichage(affichage);
-            _choixAffichage[affichage] = item;
-            menu.Items.Add(item);
-        }
-        // Ouvert une fois le menu refermé, pour que le placement garde le focus.
-        menu.Items.Add("Placer le témoin…", null,
-            (_, _) => Dispatcher.BeginInvoke(OuvrirPlacement, System.Windows.Threading.DispatcherPriority.ApplicationIdle));
+        var panneau = new Forms.ToolStripMenuItem("Ouvrir le panneau") { ShortcutKeyDisplayString = "Alt+Z" };
+        panneau.Font = new Font(panneau.Font, System.Drawing.FontStyle.Bold);
+        // Ouvert une fois le menu refermé, pour que le panneau garde le focus.
+        panneau.Click += (_, _) => OuvrirPanneauPlusTard();
+        menu.Items.Add(panneau);
         menu.Items.Add(new Forms.ToolStripSeparator());
-        menu.Items.Add(CreerItemMiseAJour());
         menu.Items.Add("Quitter", null, (_, _) => Quitter());
 
         _icone = new Forms.NotifyIcon
@@ -79,19 +68,22 @@ public partial class App : System.Windows.Application
             ContextMenuStrip = menu,
             Visible = true,
         };
+        _icone.MouseClick += (_, e) =>
+        {
+            if (e.Button == Forms.MouseButtons.Left) OuvrirPanneauPlusTard();
+        };
         MettreAJourIcone();
     }
 
     private void ChoisirAffichage(Affichage affichage)
     {
         _reglages.Affichage = affichage;
-        foreach (var (a, item) in _choixAffichage) item.Checked = a == affichage;
         _reglages.Enregistrer(Reglages.CheminWindows);
         _fenetre.Appliquer(_reglages);
         _panneau?.AfficherAffichage(affichage);
     }
 
-    /// <summary>Ouvre le placement du témoin (menu de l'icône, panneau complet).</summary>
+    /// <summary>Ouvre le placement du témoin (bouton du panneau).</summary>
     public void OuvrirPlacement()
     {
         if (_placement is not null)
