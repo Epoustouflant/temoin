@@ -15,6 +15,9 @@
     <AssemblyName>Temoin</AssemblyName>
     <RootNamespace>Temoin</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Logo dessiné par logo/dessiner.py : icône de l'exe, et de la zone de notification
+         (ressource ci-dessous, pour charger la taille qui convient à l'écran). -->
+    <ApplicationIcon>Temoin.ico</ApplicationIcon>
     <Product>Témoin</Product>
     <Version>0.1.0</Version>
 
@@ -27,6 +30,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Temoin.ico" LogicalName="Temoin.ico" />
     <ProjectReference Include="..\Temoin.Coeur\Temoin.Coeur.csproj" />
   </ItemGroup>
 

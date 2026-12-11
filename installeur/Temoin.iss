@@ -32,6 +32,10 @@ CloseApplications=force
 RestartApplications=no
 UninstallDisplayName=Témoin
 UninstallDisplayIcon={app}\Temoin.exe
+; Logo dessiné par logo/dessiner.py ; Inno Setup prend l'image la plus proche de l'échelle de l'écran.
+SetupIconFile=..\src\Temoin\Temoin.ico
+WizardSmallImageFile=assistant-petit-100.bmp,assistant-petit-150.bmp,assistant-petit-200.bmp,assistant-petit-250.bmp
+WizardImageFile=assistant-grand-100.bmp,assistant-grand-150.bmp,assistant-grand-200.bmp,assistant-grand-250.bmp
 OutputDir={#Exe}
 OutputBaseFilename=Temoin-installation
 Compression=lzma2
