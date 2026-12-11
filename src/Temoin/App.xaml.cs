@@ -64,7 +64,7 @@ public partial class App : System.Windows.Application
 
         _icone = new Forms.NotifyIcon
         {
-            Icon = DessinerIcone(),
+            Icon = ChargerIcone(),
             ContextMenuStrip = menu,
             Visible = true,
         };
@@ -112,19 +112,11 @@ public partial class App : System.Windows.Application
         _icone.Text = texte.Length > 63 ? texte[..63] : texte;
     }
 
-    /// <summary>Point rouge sur fond sombre, dessiné à la volée : pas de fichier .ico à livrer.</summary>
-    private static Icon DessinerIcone()
+    /// <summary>Le logo (Temoin.ico), à la taille des petites icônes de l'écran (16 px à 100 %, 24 à 150 %).</summary>
+    private static Icon ChargerIcone()
     {
-        using var image = new Bitmap(32, 32);
-        using (var g = Graphics.FromImage(image))
-        {
-            g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-            using var fond = new SolidBrush(Color.FromArgb(230, 18, 20, 26));
-            using var rouge = new SolidBrush(Color.FromArgb(255, 59, 59));
-            g.FillEllipse(fond, 1, 1, 30, 30);
-            g.FillEllipse(rouge, 9, 9, 14, 14);
-        }
-        return Icon.FromHandle(image.GetHicon());
+        using var flux = typeof(App).Assembly.GetManifestResourceStream("Temoin.ico")!;
+        return new Icon(flux, Forms.SystemInformation.SmallIconSize);
     }
 
     private void Quitter()
