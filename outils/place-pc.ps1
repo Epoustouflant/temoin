@@ -1,6 +1,6 @@
 ﻿<#
-  Place d'essai sur le PC, commune à Témoin et Vitrine : un seul fil essaie une app sur le PC à la
-  fois (un clavier, un écran), les autres attendent leur tour dans une file.
+  Place d'essai de Témoin sur le PC : un seul fil essaie l'app à la fois, les autres attendent
+  leur tour dans une file.
 
   Usage (depuis un fil, par mcp__pc__powershell) :
     & "$env:USERPROFILE\Temoin-essais\place-pc.ps1" prendre <fil> [-Attente <s>]
@@ -14,10 +14,6 @@
             et sort de la file. À lancer à la fin, même en cas d'échec.
   etat    : qui occupe la place, depuis quand, et qui attend.
 
-  La place est celle de Vitrine (même état %USERPROFILE%\Vitrine-essais\place.json, même verrou
-  Local\Vitrine-essais-place, même format) : le script de Vitrine et celui-ci se partagent la file.
-  Les numéros de fil sont uniques entre projets, d'où un nettoyage qui couvre les deux conventions.
-
   Une place non prolongée depuis -Duree minutes (20 par défaut) est périmée : le fil suivant la
   reprend, et la copie d'essai du fil périmé est arrêtée et effacée. Un fil en file qui n'a pas
   relancé « prendre » depuis 5 minutes en sort.
@@ -25,8 +21,7 @@
   Conventions d'un essai Témoin du fil <n> : exe dans %USERPROFILE%\Temoin-<n>\ (publié avec le
   verrou Local\Temoin-<n>-essai), arrêté par son chemin ; chaque Alt+F10 d'essai laisse un clip dans
   C:\GeForceVideos\Desktop, effacé s'il est apparu pendant que le fil tenait la place.
-  Conventions Vitrine : exe dans %USERPROFILE%\Vitrine-<n>\, lancé avec --instance fil-<n>
-  (dossier %APPDATA%\Vitrine-fil-<n>). Les copies installées ne sont jamais touchées.
+  L'exe installé et %APPDATA%\Temoin ne sont jamais touchés.
 #>
 param(
     [Parameter(Position = 0)][ValidateSet('prendre', 'liberer', 'etat')][string]$Action = 'etat',
@@ -34,16 +29,14 @@ param(
     [int]$Attente = 90,
     [double]$Duree = 20,
     [int]$OubliFile = 300,
-    [string]$Dossier = (Join-Path $env:USERPROFILE 'Vitrine-essais'),
-    [string]$NomVerrou = 'Local\Vitrine-essais-place',
+    [string]$Dossier = (Join-Path $env:USERPROFILE 'Temoin-essais'),
+    [string]$NomVerrou = 'Local\Temoin-essais-place',
     # Réglages pour les essais du script lui-même (dossiers factices).
     [string]$Racine = $env:USERPROFILE,
-    [string]$DossierClips = 'C:\GeForceVideos\Desktop',
-    [string]$DonneesVitrine = $env:APPDATA
+    [string]$DossierClips = 'C:\GeForceVideos\Desktop'
 )
 
 $ErrorActionPreference = 'Stop'
-$Projet = 'Témoin'
 $etatFichier = Join-Path $Dossier 'place.json'
 $journalFichier = Join-Path $Dossier 'journal.txt'
 $utf8 = New-Object System.Text.UTF8Encoding($false)
@@ -60,10 +53,6 @@ function Heure([long]$s) {
 function Duree([long]$s) {
     $m = [math]::Floor($s / 60)
     if ($m -ge 1) { "$m min" } else { "$s s" }
-}
-
-function NomFil($x) {
-    if ($x.projet) { "fil $($x.fil) ($($x.projet))" } else { "fil $($x.fil)" }
 }
 
 function Noter([string]$texte) {
@@ -121,33 +110,26 @@ function EffacerClips([long]$depuis) {
     $effaces
 }
 
-# Arrête la copie d'essai du fil et efface ses dossiers (conventions de Témoin et de Vitrine), et,
-# pour un fil Témoin dont on connaît le début de la place, ses clips d'essai. Ne touche jamais aux
-# copies installées.
+# Arrête la copie d'essai du fil (par son chemin, jamais par son nom : l'exe installé et les copies
+# des autres fils tournent à côté), efface son dossier et, si l'on sait depuis quand le fil tenait
+# la place, ses clips d'essai.
 function Nettoyer([string]$f, $occupation) {
-    $dossiersExe = @((Join-Path $Racine "Temoin-$f"), (Join-Path $Racine "Vitrine-$f"))
-    $motif = "--instance\s+`"?(fil-)?$f`"?(\s|$)"
+    $dossierExe = Join-Path $Racine "Temoin-$f"
     $procs = @(Get-CimInstance Win32_Process | Where-Object {
-            $p = $_
-            ($p.ExecutablePath -and @($dossiersExe | Where-Object {
-                        $p.ExecutablePath.StartsWith($_ + '\', [StringComparison]::OrdinalIgnoreCase) }).Count) -or
-            ($p.Name -eq 'Vitrine.exe' -and $p.CommandLine -match $motif)
+            $_.ExecutablePath -and $_.ExecutablePath.StartsWith($dossierExe + '\', [StringComparison]::OrdinalIgnoreCase)
         })
     foreach ($p in $procs) {
         Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue
         Wait-Process -Id $p.ProcessId -Timeout 10 -ErrorAction SilentlyContinue
     }
     $effaces = @()
-    $dossiers = $dossiersExe + @((Join-Path $DonneesVitrine "Vitrine-fil-$f"), (Join-Path $DonneesVitrine "Vitrine-$f"))
-    foreach ($d in $dossiers) {
-        if (Test-Path -LiteralPath $d) {
-            Remove-Item -LiteralPath $d -Recurse -Force -ErrorAction SilentlyContinue
-            if (Test-Path -LiteralPath $d) { $script:alertes.Add("Impossible d'effacer $d : un fichier est encore ouvert. Relancer « liberer ».") }
-            else { $effaces += $d }
-        }
+    if (Test-Path -LiteralPath $dossierExe) {
+        Remove-Item -LiteralPath $dossierExe -Recurse -Force -ErrorAction SilentlyContinue
+        if (Test-Path -LiteralPath $dossierExe) { $script:alertes.Add("Impossible d'effacer $dossierExe : un fichier est encore ouvert. Relancer « liberer ».") }
+        else { $effaces += $dossierExe }
     }
     $clips = @()
-    if ($occupation -and $occupation.projet -eq $Projet -and $occupation.depuis) {
+    if ($occupation -and $occupation.depuis) {
         $clips = @(EffacerClips ([long]$occupation.depuis))
     }
     $texte = "copie du fil $f : $($procs.Count) processus arrêté(s)"
@@ -163,12 +145,12 @@ function Purger($e) {
         $perime = $e.occupant
         $e.occupant = $null
         $bilan = Nettoyer ([string]$perime.fil) $perime
-        Noter "place du $(NomFil $perime) périmée (pas prolongée depuis $Duree min) : $bilan"
-        Write-Output "La place du $(NomFil $perime) était périmée : rendue, $bilan."
+        Noter "place du fil $($perime.fil) périmée (pas prolongée depuis $Duree min) : $bilan"
+        Write-Output "La place du fil $($perime.fil) était périmée : rendue, $bilan."
     }
     $gardes = @($e.file | Where-Object { ($t - [long]$_.vu) -le $OubliFile })
     foreach ($x in @($e.file | Where-Object { ($t - [long]$_.vu) -gt $OubliFile })) {
-        Noter "$(NomFil $x) sorti de la file (n'a pas relancé « prendre »)"
+        Noter "fil $($x.fil) sorti de la file (n'a pas relancé « prendre »)"
     }
     $e.file = [object[]]$gardes
 }
@@ -178,13 +160,13 @@ function Decrire($e) {
     if ($e.occupant) {
         $o = $e.occupant
         $reste = [long]($Duree * 60) - ($t - [long]$o.vu)
-        "Place : $(NomFil $o), depuis $(Heure $o.depuis) ; périmée dans $(Duree ([math]::Max(0, $reste))) sans « prendre »."
+        "Place : fil $($o.fil), depuis $(Heure $o.depuis) ; périmée dans $(Duree ([math]::Max(0, $reste))) sans « prendre »."
     } else {
         'Place : libre.'
     }
     if ($e.file.Count) {
         $i = 0
-        'File : ' + (($e.file | ForEach-Object { $i++; "$i. $(NomFil $_) (arrivé à $(Heure $_.arrivee))" }) -join ' ; ')
+        'File : ' + (($e.file | ForEach-Object { $i++; "$i. fil $($_.fil) (arrivé à $(Heure $_.arrivee))" }) -join ' ; ')
     } else {
         'File : vide.'
     }
@@ -218,8 +200,8 @@ switch ($Action) {
             $e.file = [object[]]@($e.file | Where-Object { [string]$_.fil -ne $Fil })
             Purger $e
             Ecrire $e
-            if ($avait) { Noter "fil $Fil ($Projet) rend la place : $bilan"; Write-Output "Place rendue. $bilan." }
-            else { Noter "fil $Fil ($Projet) nettoie sans tenir la place : $bilan"; Write-Output "Le fil $Fil ne tenait pas la place. $bilan." }
+            if ($avait) { Noter "fil $Fil rend la place : $bilan"; Write-Output "Place rendue. $bilan." }
+            else { Noter "fil $Fil nettoie sans tenir la place : $bilan"; Write-Output "Le fil $Fil ne tenait pas la place. $bilan." }
             Decrire $e
         }
         $script:alertes
@@ -241,13 +223,13 @@ switch ($Action) {
                     $moi = @($e.file | Where-Object { [string]$_.fil -eq $Fil })
                     if ($moi.Count) { $moi[0].vu = $t }
                     else {
-                        $e.file = [object[]](@($e.file) + [pscustomobject]@{ fil = $Fil; projet = $Projet; arrivee = $t; vu = $t })
-                        Noter "fil $Fil ($Projet) entre dans la file"
+                        $e.file = [object[]](@($e.file) + [pscustomobject]@{ fil = $Fil; arrivee = $t; vu = $t })
+                        Noter "fil $Fil entre dans la file"
                     }
                     if (-not $e.occupant -and [string]$e.file[0].fil -eq $Fil) {
-                        $e.occupant = [pscustomobject]@{ fil = $Fil; projet = $Projet; depuis = $t; vu = $t }
+                        $e.occupant = [pscustomobject]@{ fil = $Fil; depuis = $t; vu = $t }
                         $e.file = [object[]]@($e.file | Select-Object -Skip 1)
-                        Noter "fil $Fil ($Projet) prend la place"
+                        Noter "fil $Fil prend la place"
                         $r = 'prise'
                     }
                 }

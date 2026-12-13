@@ -20,8 +20,8 @@
 
 ## Essayer l'app sur le PC : une place, une file d'attente
 
-Un seul fil essaie une app sur le PC à la fois (overlay, Alt+F10, raccourcis, captures). La place
-est commune à Témoin et Vitrine : un clavier et un écran pour les deux.
+Un seul fil essaie Témoin sur le PC à la fois (overlay, Alt+F10, raccourcis, captures). La place
+est propre à Témoin (Vitrine a la sienne).
 Avant d'essayer l'app sur le PC, prends la place ; libère-la à la fin, même en cas d'échec.
 
 - Script : `%USERPROFILE%\Temoin-essais\place-pc.ps1` (source `outils/place-pc.ps1` ; s'il manque
@@ -33,7 +33,7 @@ Avant d'essayer l'app sur le PC, prends la place ; libère-la à la fin, même e
     `%USERPROFILE%\Temoin-<fil>` et les clips apparus dans `C:\GeForceVideos\Desktop` depuis que le
     fil tient la place, puis rend la place.
   - `... etat` : qui tient la place, depuis quand, qui attend ; journal dans
-    `%USERPROFILE%\Vitrine-essais\journal.txt` (état et verrou partagés avec le script de Vitrine).
+    `Temoin-essais\journal.txt` (verrou `Local\Temoin-essais-place`).
 - Prendre la place juste avant de copier l'exe sur le PC (construire avant), et la relancer
   (`prendre`) au moins toutes les 20 min pendant un long essai : une place non prolongée est
   reprise par le fil suivant, qui arrête et efface la copie du fil en retard.
