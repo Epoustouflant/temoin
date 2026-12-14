@@ -28,6 +28,7 @@ public partial class FenetreTemoin : Window
         _liaison.Change += Redessiner;
         SourceInitialized += (_, _) => Natif.RendreTraversante(new WindowInteropHelper(this).Handle);
         SizeChanged += (_, _) => Positionner();
+        Plaque.SizeChanged += (_, _) => Detourer();
         SuivreChangementsEcran();
     }
 
@@ -86,6 +87,7 @@ public partial class FenetreTemoin : Window
             _ => new CornerRadius(10),
         };
         Bande.VerticalAlignment = bord == Bord.Bas ? VerticalAlignment.Top : VerticalAlignment.Bottom;
+        Detourer();
 
         // L'horloge ne tourne que tant que la durée affichée change.
         if (enregistre && remplissage < 1) _horloge.Start(); else _horloge.Stop();
@@ -108,6 +110,39 @@ public partial class FenetreTemoin : Window
         Top = zone.Top + haut;
         // La plaque a pu changer de largeur (texte) : la ligne suit.
         Bande.Width = Plaque.ActualWidth * _liaison.Suivi.Tampon.Remplissage(DateTimeOffset.Now);
+    }
+
+    /// <summary>
+    /// Découpe l'encoche selon les coins arrondis de la plaque : sans cela, la ligne du tampon
+    /// dépasse de l'arrondi à ses extrémités. Calculé au changement de taille ou de bord seulement.
+    /// </summary>
+    private void Detourer()
+    {
+        var (l, h) = (Plaque.ActualWidth, Plaque.ActualHeight);
+        if (l <= 0 || h <= 0) return;
+        var r = Plaque.CornerRadius;
+        var contour = new StreamGeometry();
+        using (var g = contour.Open())
+        {
+            g.BeginFigure(new System.Windows.Point(r.TopLeft, 0), true, true);
+            g.LineTo(new System.Windows.Point(l - r.TopRight, 0), false, false);
+            Coin(g, l, r.TopRight, r.TopRight);
+            g.LineTo(new System.Windows.Point(l, h - r.BottomRight), false, false);
+            Coin(g, l - r.BottomRight, h, r.BottomRight);
+            g.LineTo(new System.Windows.Point(r.BottomLeft, h), false, false);
+            Coin(g, 0, h - r.BottomLeft, r.BottomLeft);
+            g.LineTo(new System.Windows.Point(0, r.TopLeft), false, false);
+            Coin(g, r.TopLeft, 0, r.TopLeft);
+        }
+        contour.Freeze();
+        Encoche.Clip = contour;
+
+        static void Coin(StreamGeometryContext g, double x, double y, double rayon)
+        {
+            if (rayon > 0)
+                g.ArcTo(new System.Windows.Point(x, y), new System.Windows.Size(rayon, rayon), 0,
+                    false, SweepDirection.Clockwise, false, false);
+        }
     }
 
     private void SuivreChangementsEcran()
