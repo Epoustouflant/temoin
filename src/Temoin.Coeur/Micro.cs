@@ -1,17 +1,15 @@
 namespace Temoin.Coeur;
 
 /// <summary>
-/// Repère le micro coupé sur le casque. Coupé, il envoie des zéros exacts (mesuré le 2026-12-10,
-/// aucun filtre sur l'entrée dans OBS) ; ouvert, jamais : <see cref="DelaiZero"/> de zéros suffit.
-/// En secours, un niveau infime non nul (sous <see cref="SeuilDb"/>) compte après <see cref="Delai"/>.
+/// Repère le micro coupé sur le casque. Coupé, il envoie des zéros exacts (mesuré le 2026-12-10) ;
+/// ouvert, jamais : <see cref="DelaiZero"/> de zéros suffit. Pas de seuil en décibels : depuis la
+/// réduction de bruit d'Equalizer APO (2026-12-15), le silence micro ouvert descend vers -130 dB
+/// (filet de son brut à -40 dB), sans jamais valoir zéro.
 /// </summary>
 public sealed class Micro
 {
-    public double SeuilDb { get; init; } = -80;
-    public TimeSpan Delai { get; init; } = TimeSpan.FromSeconds(10);
     public TimeSpan DelaiZero { get; init; } = TimeSpan.FromSeconds(1);
 
-    private DateTimeOffset? _silenceDepuis;
     private DateTimeOffset? _zeroDepuis;
 
     public bool Silencieux { get; private set; }
@@ -22,12 +20,9 @@ public sealed class Micro
     /// </summary>
     public bool Niveau(DateTimeOffset quand, double amplitude)
     {
-        var db = amplitude <= 0 ? double.NegativeInfinity : 20 * Math.Log10(amplitude);
-        if (db < SeuilDb) _silenceDepuis ??= quand; else _silenceDepuis = null;
         if (amplitude <= 0) _zeroDepuis ??= quand; else _zeroDepuis = null;
 
-        var silencieux = (_zeroDepuis is { } z && quand - z >= DelaiZero)
-                         || (_silenceDepuis is { } s && quand - s >= Delai);
+        var silencieux = _zeroDepuis is { } z && quand - z >= DelaiZero;
         var change = silencieux != Silencieux;
         Silencieux = silencieux;
         return change;
