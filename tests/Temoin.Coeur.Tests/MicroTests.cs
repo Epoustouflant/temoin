@@ -27,12 +27,13 @@ public class MicroTests
     }
 
     [Fact]
-    public void Niveau_infime_non_nul_silencieux_apres_dix_secondes()
+    public void Silence_micro_ouvert_apres_reduction_de_bruit_pas_silencieux()
     {
+        // Equalizer APO (2026-12-15) : RNNoise plus un filet de son brut à -40 dB. Léo se tait,
+        // micro ouvert : la crête descend vers -130 dB sans jamais valoir zéro.
         var micro = new Micro();
-        micro.Niveau(T0, 0.000_01); // -100 dB
-        Assert.False(micro.Niveau(T0.AddSeconds(5), 0.000_01));
-        Assert.True(micro.Niveau(T0.AddSeconds(10), 0.000_01));
+        for (var s = 0; s <= 60; s++) micro.Niveau(T0.AddSeconds(s), 0.000_000_3); // ≈ -130 dB
+        Assert.False(micro.Silencieux);
     }
 
     [Fact]
