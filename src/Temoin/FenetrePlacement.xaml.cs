@@ -44,8 +44,10 @@ public partial class FenetrePlacement : Window
             Affichage = reglages.Affichage == Affichage.Masque ? Affichage.Detaille : reglages.Affichage,
             X = reglages.X,
             Y = reglages.Y,
+            ToutEnBas = reglages.ToutEnBas,
         };
-        _position = new Position(reglages.X, reglages.Y, AimantDe(reglages.X), AimantDe(reglages.Y));
+        _position = new Position(reglages.X, reglages.Y, AimantDe(reglages.X), AimantDe(reglages.Y),
+            reglages.ToutEnBas);
 
         Left = 0;
         Top = 0;
@@ -68,8 +70,8 @@ public partial class FenetrePlacement : Window
         Deactivated += (_, _) => { if (_active) Terminer(null); };
     }
 
-    /// <summary>Zone où vit le témoin : l'écran principal sans la barre des tâches.</summary>
-    private static Rect Zone => SystemParameters.WorkArea;
+    /// <summary>Zone des aimants ordinaires : l'écran principal sans la barre des tâches.</summary>
+    private static Rect Zone => ZoneEcran.De(toutEnBas: false);
 
     private static double? AimantDe(double ancrage) => ancrage is 0 or 0.5 or 1 ? ancrage : null;
 
@@ -79,22 +81,29 @@ public partial class FenetrePlacement : Window
     {
         _apercu.X = _position.X;
         _apercu.Y = _position.Y;
+        _apercu.ToutEnBas = _position.ToutEnBas;
         _temoin.Appliquer(_apercu);
         TracerScene();
     }
 
     private void TemoinBouge(object? sender, EventArgs e) => TracerScene();
 
-    /// <summary>Repères des neuf aimants à la taille du témoin, contour de saisie et guides.</summary>
+    /// <summary>
+    /// Repères des aimants à la taille du témoin (les neuf de la zone, et trois tout en bas s'il
+    /// reste la barre des tâches dessous), contour de saisie et guides.
+    /// </summary>
     private void TracerScene()
     {
         var cadre = Cadre;
         if (cadre.Width <= 0) return;
 
         Reperes.Children.Clear();
-        foreach (var (x, y) in Aimants)
+        var toutEnBas = ZoneEcran.SousLaZone > 0
+            ? new[] { (0.0, 1.0), (0.5, 1.0), (1.0, 1.0) }.Select(a => (a.Item1, a.Item2, true))
+            : [];
+        foreach (var (x, y, bas) in Aimants.Select(a => (a.X, a.Y, false)).Concat(toutEnBas))
         {
-            var zone = Zone;
+            var zone = ZoneEcran.De(bas);
             var (g, h) = Placement.CoinHautGauche(x, y, zone.Width, zone.Height, cadre.Width, cadre.Height);
             var repere = new Rectangle
             {
@@ -116,7 +125,7 @@ public partial class FenetrePlacement : Window
         Canvas.SetLeft(Saisie, cadre.Left - 5);
         Canvas.SetTop(Saisie, cadre.Top - 5);
 
-        var z = Zone;
+        var z = ZoneEcran.De(_position.ToutEnBas);
         GuideX.Visibility = _position.AimantX is null ? Visibility.Collapsed : Visibility.Visible;
         if (_position.AimantX is { } ax)
         {
@@ -170,7 +179,7 @@ public partial class FenetrePlacement : Window
         var coin = point - _prise;
         var zone = Zone;
         _position = Placement.Aimanter(coin.X - zone.Left, coin.Y - zone.Top, zone.Width, zone.Height,
-            _temoin.ActualWidth, _temoin.ActualHeight);
+            _temoin.ActualWidth, _temoin.ActualHeight, ZoneEcran.SousLaZone);
         Appliquer();
     }
 

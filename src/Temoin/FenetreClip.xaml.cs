@@ -94,9 +94,11 @@ public partial class FenetreClip : Window
     private void Positionner()
     {
         if (!IsVisible) return;
+        // À la place du témoin : même zone que lui.
+        var zone = ZoneEcran.De(_reglages.ToutEnBas);
         var (gauche, haut) = Placement.CoinHautGauche(_reglages.X, _reglages.Y,
-            SystemParameters.PrimaryScreenWidth, SystemParameters.PrimaryScreenHeight, ActualWidth, ActualHeight);
-        Left = gauche;
-        Top = haut;
+            zone.Width, zone.Height, ActualWidth, ActualHeight);
+        Left = zone.Left + gauche;
+        Top = zone.Top + haut;
     }
 }

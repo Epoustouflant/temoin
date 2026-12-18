@@ -43,4 +43,15 @@ public class ReglagesTests
         Assert.Equal(1, r.X);
         Assert.Equal(0, r.Y);
     }
+
+    [Fact]
+    public void Tout_en_bas_retenu_et_toujours_colle_au_bord()
+    {
+        var chemin = Path.Combine(Path.GetTempPath(), $"temoin-{Guid.NewGuid()}", "reglages.json");
+        new Reglages { X = 0, Y = 1, ToutEnBas = true }.Enregistrer(chemin);
+        Assert.True(Reglages.Charger(chemin).ToutEnBas);
+
+        File.WriteAllText(chemin, """{"X":0,"Y":0.3,"ToutEnBas":true}""");
+        Assert.Equal(1, Reglages.Charger(chemin).Y);
+    }
 }

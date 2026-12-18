@@ -84,6 +84,36 @@ public class AimantationTests
         Assert.True(p.X > 0);
     }
 
+    // Même zone, avec une barre des tâches de 48 px dessous : l'écran va jusqu'à 948.
+    private static Position PoserAvecBarre(double gauche, double haut) =>
+        Placement.Aimanter(gauche, haut, 1600, 900, 150, 30, sousLaZone: 48);
+
+    [Fact]
+    public void S_aimante_tout_en_bas_de_l_ecran_sur_la_barre()
+    {
+        // Bas de l'écran : 948 - 30 = 918.
+        var p = PoserAvecBarre(1440, 910);
+        Assert.Equal((1.0, 1.0), (p.X, p.Y));
+        Assert.True(p.ToutEnBas);
+        Assert.Equal((1.0, 1.0), (p.AimantX, p.AimantY));
+        Assert.True(PoserAvecBarre(300, 3000).ToutEnBas);
+    }
+
+    [Fact]
+    public void Garde_l_aimant_au_dessus_de_la_barre()
+    {
+        var p = PoserAvecBarre(735, 875);
+        Assert.Equal((0.5, 1.0), (p.X, p.Y));
+        Assert.False(p.ToutEnBas);
+    }
+
+    [Fact]
+    public void Sans_barre_dessous_pas_d_aimant_tout_en_bas()
+    {
+        Assert.False(Poser(735, 3000).ToutEnBas);
+        Assert.False(PoserAvecBarre(735, 400).ToutEnBas);
+    }
+
     [Fact]
     public void En_haut_au_milieu_par_defaut()
     {
