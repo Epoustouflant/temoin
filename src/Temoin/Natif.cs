@@ -38,4 +38,21 @@ internal static partial class Natif
     /// <summary>Remonte la fenêtre en tête des fenêtres toujours au-dessus, sans l'activer.</summary>
     public static void MettreAuDessus(nint hwnd) =>
         SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+
+    private const uint EVENT_SYSTEM_FOREGROUND = 0x0003;
+    private const uint WINEVENT_OUTOFCONTEXT = 0x0000;
+
+    public delegate void RappelEvenement(nint crochet, uint evenement, nint hwnd, int objet, int enfant,
+        uint fil, uint instant);
+
+    [LibraryImport("user32.dll")]
+    private static partial nint SetWinEventHook(uint min, uint max, nint module, RappelEvenement rappel,
+        uint processus, uint fil, uint options);
+
+    /// <summary>
+    /// Appelle <paramref name="rappel"/> à chaque changement de fenêtre au premier plan, sur le fil
+    /// qui l'enregistre (il faut une boucle de messages). Garder le délégué en vie.
+    /// </summary>
+    public static nint SuivrePremierPlan(RappelEvenement rappel) =>
+        SetWinEventHook(EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_FOREGROUND, 0, rappel, 0, 0, WINEVENT_OUTOFCONTEXT);
 }
