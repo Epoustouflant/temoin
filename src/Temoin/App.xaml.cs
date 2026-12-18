@@ -95,6 +95,7 @@ public partial class App : System.Windows.Application
         {
             _reglages.X = position.X;
             _reglages.Y = position.Y;
+            _reglages.ToutEnBas = position.ToutEnBas;
             _reglages.Enregistrer(Reglages.CheminWindows);
         });
         _placement.Closed += (_, _) => _placement = null;

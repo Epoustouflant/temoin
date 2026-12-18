@@ -61,7 +61,8 @@ réapparaît :
 
 « Placer le témoin » dans le panneau (Alt+Z) : on fait glisser le témoin n'importe où dans la zone
 de travail. Il s'aimante aux coins, au milieu des bords et au centre, et un guide vert montre
-l'aimant pris. Entrée valide, Échap annule, R le remet en haut. Position et affichage sont retenus
+l'aimant pris. En bas, il se colle au-dessus de la barre des tâches ou, un cran plus bas, tout en
+bas de l'écran, par-dessus la barre (à gauche, au milieu ou à droite). Entrée valide, Échap annule, R le remet en haut. Position et affichage sont retenus
 entre deux lancements.
 
 ## Installation

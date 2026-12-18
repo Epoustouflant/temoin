@@ -98,12 +98,12 @@ public partial class FenetreTemoin : Window
 
     /// <summary>
     /// Placé dans la zone de travail de l'écran principal : les aimants du bas (et d'un bord où
-    /// serait la barre des tâches) la longent au lieu de passer dessous.
+    /// serait la barre des tâches) la longent au lieu de passer dessous, sauf tout en bas.
     /// </summary>
     private void Positionner()
     {
         if (!IsLoaded && !IsVisible) return;
-        var zone = SystemParameters.WorkArea;
+        var zone = ZoneEcran.De(_reglages.ToutEnBas);
         var (gauche, haut) = Placement.CoinHautGauche(_reglages.X, _reglages.Y,
             zone.Width, zone.Height, ActualWidth, ActualHeight);
         Left = zone.Left + gauche;

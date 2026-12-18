@@ -22,6 +22,9 @@ public sealed class Reglages
     public double X { get; set; } = 0.5;
     public double Y { get; set; }
 
+    /// <summary>Collé au bas de l'écran, sur la barre des tâches, plutôt qu'au-dessus (Y vaut 1).</summary>
+    public bool ToutEnBas { get; set; }
+
     public static string CheminWindows =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Temoin", "reglages.json");
 
@@ -37,7 +40,7 @@ public sealed class Reglages
             return new Reglages();
         }
         r.X = Math.Clamp(r.X, 0, 1);
-        r.Y = Math.Clamp(r.Y, 0, 1);
+        r.Y = r.ToutEnBas ? 1 : Math.Clamp(r.Y, 0, 1);
         return r;
     }
 
