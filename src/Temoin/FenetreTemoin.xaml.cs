@@ -17,6 +17,9 @@ public partial class FenetreTemoin : Window
     private readonly LiaisonObs _liaison;
     private readonly DispatcherTimer _horloge;
     private Reglages _reglages;
+    /// <summary>Gardé en vie tant que la fenêtre vit : Windows l'appelle.</summary>
+    private readonly Natif.RappelEvenement _premierPlanChange;
+    private readonly DispatcherTimer _remonterEncore;
 
     public FenetreTemoin(LiaisonObs liaison, Reglages reglages)
     {
@@ -27,6 +30,10 @@ public partial class FenetreTemoin : Window
         _horloge.Tick += (_, _) => Redessiner();
         _liaison.Change += Redessiner;
         SourceInitialized += (_, _) => Natif.RendreTraversante(new WindowInteropHelper(this).Handle);
+        _remonterEncore = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(300) };
+        _remonterEncore.Tick += (_, _) => { _remonterEncore.Stop(); RemonterSurLaBarre(); };
+        _premierPlanChange = (_, _, _, _, _, _, _) => { RemonterSurLaBarre(); _remonterEncore.Start(); };
+        Natif.SuivrePremierPlan(_premierPlanChange);
         SizeChanged += (_, _) => Positionner();
         Plaque.SizeChanged += (_, _) => Detourer();
         SuivreChangementsEcran();
@@ -40,6 +47,17 @@ public partial class FenetreTemoin : Window
 
     /// <summary>Au-dessus du voile de placement, sans prendre le focus.</summary>
     public void MettreAuDessus() => Natif.MettreAuDessus(new WindowInteropHelper(this).Handle);
+
+    /// <summary>
+    /// Tout en bas, le témoin est sur la barre des tâches, qui repasse devant les fenêtres
+    /// toujours au-dessus dès que le premier plan change (panneau refermé, clic sur le bureau).
+    /// Il remonte alors, à chaque changement seulement, et une seconde fois peu après, le temps
+    /// que la barre ait fini de se replacer.
+    /// </summary>
+    private void RemonterSurLaBarre()
+    {
+        if (_reglages.ToutEnBas && IsVisible) MettreAuDessus();
+    }
 
     public void Redessiner()
     {
