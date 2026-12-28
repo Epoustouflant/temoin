@@ -130,7 +130,8 @@ public class LiaisonObsTests
 {
     private static async Task Attendre(Func<bool> condition)
     {
-        var limite = DateTime.UtcNow.AddSeconds(5);
+        // Au-delà des 5 s que la liaison laisse à une requête restée sans réponse (OBS fermé entre-temps).
+        var limite = DateTime.UtcNow.AddSeconds(20);
         while (!condition())
         {
             if (DateTime.UtcNow > limite) throw new TimeoutException();
