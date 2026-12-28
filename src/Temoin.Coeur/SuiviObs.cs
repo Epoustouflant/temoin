@@ -18,6 +18,13 @@ public enum EtatObs
 /// </summary>
 public sealed class SuiviObs
 {
+    /// <summary>
+    /// Le script OBS vide le tampon après chaque clip en l'arrêtant puis en le relançant : un arrêt
+    /// plus court que ce délai n'est pas une panne.
+    /// </summary>
+    public static readonly TimeSpan DelaiRelance = TimeSpan.FromSeconds(3);
+
+    private DateTimeOffset? _arretLe;
     private Micro _micro = new();
     private string? _entreeMicro;
 
@@ -31,6 +38,7 @@ public sealed class SuiviObs
     /// <param name="micro">Nom de l'entrée audio du micro dans OBS, null si aucune.</param>
     public void Connecte(DateTimeOffset maintenant, TimeSpan? tamponActifDepuis, TimeSpan dureeTampon, string? micro)
     {
+        _arretLe = null;
         Tampon.DureeMax = dureeTampon;
         _entreeMicro = micro;
         _micro = new Micro();
@@ -48,6 +56,7 @@ public sealed class SuiviObs
 
     public void Deconnecte()
     {
+        _arretLe = null;
         Tampon.Arreter();
         _micro = new Micro();
         NiveauMicro = 0;
@@ -72,17 +81,31 @@ public sealed class SuiviObs
         var etat = (string?)d["outputState"];
         if (etat == "OBS_WEBSOCKET_OUTPUT_STARTED")
         {
+            _arretLe = null;
             Tampon.Demarrer(maintenant);
             Etat = EtatObs.Enregistre;
             return true;
         }
         if (etat == "OBS_WEBSOCKET_OUTPUT_STOPPED")
         {
+            // Vide aussitôt ; « arrêté » seulement s'il n'est pas relancé (ConstaterArret).
             Tampon.Arreter();
-            Etat = EtatObs.TamponArrete;
+            _arretLe = maintenant;
             return true;
         }
         return false; // STARTING, STOPPING : états de passage
+    }
+
+    /// <summary>
+    /// À appeler <see cref="DelaiRelance"/> après un arrêt du tampon : rend vrai s'il n'a pas été
+    /// relancé entre-temps, l'état passe alors à <see cref="EtatObs.TamponArrete"/>.
+    /// </summary>
+    public bool ConstaterArret(DateTimeOffset maintenant)
+    {
+        if (_arretLe is not { } arret || maintenant - arret < DelaiRelance) return false;
+        _arretLe = null;
+        Etat = EtatObs.TamponArrete;
+        return true;
     }
 
     private bool SurNiveaux(JsonObject d, DateTimeOffset maintenant)

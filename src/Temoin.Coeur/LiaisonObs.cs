@@ -141,10 +141,22 @@ public sealed partial class LiaisonObs(Func<ConfigObs> config, Action<Action> su
                     {
                         if (Suivi.Recevoir(ev, DateTimeOffset.Now)) Change?.Invoke();
                     });
+                    if (ev.Type == "ReplayBufferStateChanged") _ = VerifierArret(arret);
                     break;
             }
         }
         Probleme = "OBS n'est pas lancé";
+    }
+
+    /// <summary>Le tampon vidé après un clip repart aussitôt ; sinon, il est vraiment arrêté.</summary>
+    private async Task VerifierArret(CancellationToken arret)
+    {
+        try { await Task.Delay(SuiviObs.DelaiRelance + TimeSpan.FromMilliseconds(100), arret); }
+        catch (OperationCanceledException) { return; }
+        surFilUi(() =>
+        {
+            if (Suivi.ConstaterArret(DateTimeOffset.Now)) Change?.Invoke();
+        });
     }
 
     /// <summary>État de départ : tampon en marche ou non, sa durée, l'entrée du micro.</summary>

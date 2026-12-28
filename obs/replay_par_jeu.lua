@@ -4,6 +4,7 @@
 -- Jeu : exécutable capté par la source « Capture de jeu » (nom pris dans jeux.txt, sinon titre de
 -- sa fenêtre) ; rien de capté : fenêtre au premier plan si son exécutable est dans jeux.txt ;
 -- sinon « Desktop », comme ShadowPlay.
+-- Clip rangé : le tampon est vidé (arrêté puis relancé), le clip suivant repart de zéro.
 -- Pour l'overlay Témoin, chaque clip est annoncé dans clip-en-cours.txt, à côté du script : le jeu
 -- dès Alt+F10, puis la place du clip une fois rangé (OBS ne dit ni l'un ni l'autre).
 
@@ -40,7 +41,8 @@ local SON_ERREUR = "C:\\Windows\\Media\\Windows Critical Stop.wav"
 
 local hotkey_id = obs.OBS_INVALID_HOTKEY_ID
 local capte = nil -- { exe = , titre = } tant que la capture de jeu est accrochée
-local file_attente = {}
+local clip_en_cours = nil -- { jeu = , quand = } d'Alt+F10 à la fin de la sauvegarde
+local DELAI_CLIP = 60 -- s ; une sauvegarde jamais confirmée ne bloque pas Alt+F10 plus longtemps
 local source_branchee = nil
 
 -- UTF-8 <-> UTF-16 ----------------------------------------------------------------------------
@@ -190,12 +192,13 @@ local function existe(chemin)
 	return C.GetFileAttributesW(W(chemin)) ~= 0xFFFFFFFF
 end
 
+-- Rend vrai si le clip est rangé dans le dossier de son jeu.
 local function ranger(chemin, item)
-	if not chemin or chemin == "" then return end
+	if not chemin or chemin == "" then return false end
 	local dossier, ext = chemin:match("^(.*)[\\/][^\\/]*(%.[^%.\\/]+)$")
 	if not dossier then
 		log("Chemin du replay illisible : " .. chemin)
-		return
+		return false
 	end
 	local cible_dossier = dossier .. "\\" .. item.jeu
 	C.CreateDirectoryW(W(cible_dossier), nil)
@@ -209,11 +212,46 @@ local function ranger(chemin, item)
 	if C.MoveFileExW(W(chemin), W(cible), 0x2) ~= 0 then -- MOVEFILE_COPY_ALLOWED
 		log("Replay rangé : " .. cible)
 		annoncer({ quand = item.quand, jeu = item.jeu, source = chemin, fichier = cible })
+		return true
 	else
 		son(SON_ERREUR)
 		obs.script_log(obs.LOG_WARNING, "Replay non rangé (erreur " .. C.GetLastError() .. ") : " .. chemin)
 		annoncer({ quand = item.quand, jeu = item.jeu, source = chemin, fichier = chemin, erreur = "rangement" })
+		return false
 	end
+end
+
+-- Vidage du tampon ----------------------------------------------------------------------------
+-- OBS ne sait pas vider son tampon : l'arrêter puis le relancer. Une minuterie fait les deux, hors
+-- des événements d'OBS.
+local PAS_VIDAGE = 50 -- ms
+local ESSAIS_VIDAGE = 200 -- 10 s
+local vidage = nil -- nil, "arret" ou "relance"
+local essais = 0
+
+local function finir_vidage()
+	obs.timer_remove(suivre_vidage)
+	vidage = nil
+end
+
+function suivre_vidage() -- globale : finir_vidage la retire
+	essais = essais + 1
+	if essais > ESSAIS_VIDAGE then
+		finir_vidage()
+		son(SON_ERREUR)
+		obs.script_log(obs.LOG_WARNING, "Tampon non vidé après le clip : arrêt ou relance sans effet")
+	elseif vidage == "arret" then
+		if essais == 1 then obs.obs_frontend_replay_buffer_stop() end
+	elseif vidage == "relance" and essais % 20 == 1 then -- un essai par seconde
+		obs.obs_frontend_replay_buffer_start()
+	end
+end
+
+local function vider_tampon()
+	if vidage then return end
+	vidage = "arret"
+	essais = 0
+	obs.timer_add(suivre_vidage, PAS_VIDAGE)
 end
 
 local function sur_evenement(ev)
@@ -223,13 +261,33 @@ local function sur_evenement(ev)
 		brancher_source()
 	elseif ev == obs.OBS_FRONTEND_EVENT_REPLAY_BUFFER_SAVED then
 		-- Sauvegarde par un autre raccourci que le nôtre : jeu lu maintenant.
-		local item = table.remove(file_attente, 1) or { jeu = jeu_actuel(), quand = os.time() }
-		ranger(obs.obs_frontend_get_last_replay(), item)
+		local item = clip_en_cours
+		clip_en_cours = nil
+		local range = ranger(obs.obs_frontend_get_last_replay(), item or { jeu = jeu_actuel(), quand = os.time() })
+		if item and range then vider_tampon() end
+	elseif ev == obs.OBS_FRONTEND_EVENT_REPLAY_BUFFER_STOPPED then
+		clip_en_cours = nil
+		if vidage == "arret" then
+			vidage = "relance"
+			essais = 0
+		end
+	elseif ev == obs.OBS_FRONTEND_EVENT_REPLAY_BUFFER_STARTED then
+		if vidage then
+			finir_vidage()
+			log("Tampon vidé après le clip")
+		end
+	elseif ev == obs.OBS_FRONTEND_EVENT_SCRIPTING_SHUTDOWN then
+		if vidage then finir_vidage() end
 	end
 end
 
 local function sur_raccourci(appuye)
 	if not appuye then return end
+	-- Second appui pendant la sauvegarde ou le vidage : le clip en cours a déjà tout.
+	if vidage or (clip_en_cours and os.time() - clip_en_cours.quand < DELAI_CLIP) then
+		log("Clip déjà en cours : appui ignoré")
+		return
+	end
 	if not obs.obs_frontend_replay_buffer_active() then
 		son(SON_ERREUR)
 		obs.script_log(obs.LOG_WARNING, "Tampon de relecture arrêté : rien à sauvegarder")
@@ -237,7 +295,7 @@ local function sur_raccourci(appuye)
 		return
 	end
 	local item = { jeu = jeu_actuel(), quand = os.time() }
-	table.insert(file_attente, item)
+	clip_en_cours = item
 	annoncer(item)
 	obs.obs_frontend_replay_buffer_save()
 	son(SON_OK)
