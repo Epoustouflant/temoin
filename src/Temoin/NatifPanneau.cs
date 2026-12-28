@@ -58,16 +58,19 @@ internal static partial class Natif
         var tampon = stackalloc char[512];
         var titre = new string(tampon, 0, Math.Max(0, GetWindowText(hwnd, tampon, 512)));
         GetWindowThreadProcessId(hwnd, out var pid);
-        var exe = "";
+        return (Path.GetFileName(CheminExe(pid)), titre);
+    }
+
+    /// <summary>Chemin complet de l'exécutable d'un processus, vide s'il est illisible.</summary>
+    public static unsafe string CheminExe(uint pid)
+    {
         var h = OpenProcess(0x1000, false, pid); // PROCESS_QUERY_LIMITED_INFORMATION
-        if (h != 0)
-        {
-            var nom = stackalloc char[1024];
-            var taille = 1024u;
-            if (QueryFullProcessImageName(h, 0, nom, ref taille)) exe = Path.GetFileName(new string(nom, 0, (int)taille));
-            CloseHandle(h);
-        }
-        return (exe, titre);
+        if (h == 0) return "";
+        var nom = stackalloc char[1024];
+        var taille = 1024u;
+        var chemin = QueryFullProcessImageName(h, 0, nom, ref taille) ? new string(nom, 0, (int)taille) : "";
+        CloseHandle(h);
+        return chemin;
     }
 
     /// <summary>Place libre pour l'utilisateur, ou null et le code d'erreur Windows si le dossier est injoignable.</summary>

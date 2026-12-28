@@ -22,6 +22,19 @@ public sealed partial class LiaisonObs
     /// <summary>Nouveau relevé des statistiques de l'encodeur.</summary>
     public event Action? Statistiques;
 
+    private bool _pertesSuspendues;
+
+    /// <summary>Le PC sort de veille : OBS compte la veille en images perdues, on ne relève plus rien.</summary>
+    public void SuspendrePertes()
+    {
+        _pertesSuspendues = true;
+        Pertes.Oublier();
+        Statistiques?.Invoke();
+    }
+
+    /// <summary>Le compteur repart de zéro au prochain relevé.</summary>
+    public void ReprendrePertes() => _pertesSuspendues = false;
+
     private async Task InitialiserPanneau(CancellationToken arret)
     {
         // EntreeMicro n'est posée qu'au passage sur le fil de l'interface : on redemande l'entrée.
@@ -63,7 +76,7 @@ public sealed partial class LiaisonObs
                     var quand = DateTimeOffset.Now;
                     surFilUi(() =>
                     {
-                        Pertes.Relever(quand, perdues, total);
+                        if (!_pertesSuspendues) Pertes.Relever(quand, perdues, total);
                         Statistiques?.Invoke();
                     });
                 }

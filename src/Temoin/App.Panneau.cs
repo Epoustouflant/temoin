@@ -117,7 +117,7 @@ public partial class App
         var maintenant = DateTimeOffset.Now;
         var pertes = _liaison.Pertes;
         _alertes.Constater(maintenant, new Constat(_liaison.Suivi.Etat, _serveur.Joignable,
-            pertes.Alerte ? pertes.Pourcentage : null));
+            pertes.Alerte ? pertes.Pourcentage : null, _relance.EnCours));
         // Panneau ouvert : il dit déjà tout, les alertes attendent.
         _fenetreAlertes.Afficher(_panneau is not null ? [] : _alertes.Visibles(maintenant));
 
