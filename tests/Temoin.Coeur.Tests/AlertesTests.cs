@@ -29,6 +29,17 @@ public class AlertesTests
     }
 
     [Fact]
+    public void Relance_apres_une_veille_ne_dit_rien_sauf_si_elle_echoue()
+    {
+        var a = new Alertes(T0);
+        a.Constater(T0.AddSeconds(1), ToutVa);
+        var ferme = ToutVa with { Obs = EtatObs.Deconnecte };
+        Assert.False(a.Constater(T0.AddSeconds(20), ferme with { RelanceEnCours = true }));
+        Assert.True(a.Constater(T0.AddSeconds(80), ferme));
+        Assert.Equal(["Replay arrêté"], Titres(a, T0.AddSeconds(80)));
+    }
+
+    [Fact]
     public void Tampon_arrete_dans_OBS_le_dit()
     {
         var a = new Alertes(T0);

@@ -58,6 +58,18 @@ réapparaît :
 - **Replay arrêté** : OBS est fermé, ou n'enregistre plus depuis 3 s (le tampon s'arrête un instant
   après chaque clip, pour se vider).
 
+### OBS remis d'aplomb après une veille
+
+Au réveil du PC, OBS garde un tampon rempli de noir pour la durée de la veille, un son en retard et
+un faux compte d'images perdues. Témoin le ferme proprement et le relance par le raccourci
+`OBS Replay` du dossier Démarrage (`shell:startup`), dont il garde les options ; le tampon repart
+vide et les images perdues repartent de zéro. Le contenu d'avant la veille est perdu.
+
+- OBS fermé avant la veille reste fermé ; un enregistrement ou un direct en cours n'est pas coupé.
+- Jamais d'arrêt de force : si OBS ne se ferme pas en 30 s, ou sans ce raccourci, seul le tampon est
+  relancé. Si OBS ne revient pas, l'alerte « Replay arrêté » le dit.
+- Chaque réveil est noté dans `%APPDATA%\Temoin\reveil.log`.
+
 ### Placer le témoin où on veut
 
 « Placer le témoin » dans le panneau (Alt+Z) : on fait glisser le témoin n'importe où dans la zone

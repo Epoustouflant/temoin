@@ -10,9 +10,10 @@ public sealed record Alerte(TypeAlerte Type, Gravite Gravite, string Titre, stri
 /// <summary>
 /// Ce que l'overlay sait à un instant donné. <paramref name="ServeurJoignable"/> : null tant que le
 /// partage n'a pas été vérifié. <paramref name="PertesPourcent"/> : part d'images perdues quand
-/// elle dépasse le seuil, null sinon.
+/// elle dépasse le seuil, null sinon. <paramref name="RelanceEnCours"/> : Témoin relance OBS après
+/// une veille, son replay arrêté est normal.
 /// </summary>
-public sealed record Constat(EtatObs Obs, bool? ServeurJoignable, double? PertesPourcent);
+public sealed record Constat(EtatObs Obs, bool? ServeurJoignable, double? PertesPourcent, bool RelanceEnCours = false);
 
 /// <summary>
 /// Alertes en jeu, seulement quand quelque chose cloche. Chacune s'affiche
@@ -34,7 +35,7 @@ public sealed class Alertes(DateTimeOffset demarrage)
         var avant = Visibles(maintenant);
 
         if (c.Obs == EtatObs.Enregistre) _aEnregistre = true;
-        var replayEnPanne = c.Obs != EtatObs.Enregistre && (_aEnregistre || maintenant - demarrage >= DelaiDemarrage);
+        var replayEnPanne = !c.RelanceEnCours && c.Obs != EtatObs.Enregistre && (_aEnregistre || maintenant - demarrage >= DelaiDemarrage);
         Suivre(TypeAlerte.Replay, replayEnPanne, maintenant, () => new Alerte(TypeAlerte.Replay, Gravite.Info, "Replay arrêté",
             c.Obs == EtatObs.Deconnecte
                 ? "OBS n'est plus lancé. Relance-le pour enregistrer à nouveau."

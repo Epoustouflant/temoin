@@ -33,6 +33,7 @@ public partial class App : System.Windows.Application
         _liaison.Change += MettreAJourIcone;
         CreerIcone();
         _fenetre.Redessiner();
+        DemarrerRelance();
         DemarrerPanneauEtAlertes();
         DemarrerMiseAJour();
         _ = _liaison.Executer(_arret.Token);
@@ -131,6 +132,7 @@ public partial class App : System.Windows.Application
     protected override void OnExit(ExitEventArgs e)
     {
         _instance?.Dispose();
+        _reveil?.Dispose();
         _minuterieMiseAJour?.Stop();
         base.OnExit(e);
     }

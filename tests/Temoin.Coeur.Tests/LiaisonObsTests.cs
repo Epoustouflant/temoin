@@ -20,6 +20,8 @@ internal sealed class FauxObs : IAsyncDisposable
     /// <summary>Réponses aux requêtes que le faux OBS ne connaît pas d'office (panneau).</summary>
     public Func<string, JsonNode?, JsonObject?>? Supplement { get; set; }
     public long OctetsTampon { get; set; }
+    public bool EnregistrementActif { get; set; }
+    public List<string> Requetes { get; } = [];
 
     public FauxObs()
     {
@@ -65,17 +67,30 @@ internal sealed class FauxObs : IAsyncDisposable
         }
     }
 
-    private Task Repondre(string type, string id, JsonNode? donnees)
+    private async Task ChangerTampon(bool actif)
     {
+        TamponActif = actif;
+        await Envoyer(new JsonObject { ["op"] = 5, ["d"] = new JsonObject
+        {
+            ["eventType"] = "ReplayBufferStateChanged",
+            ["eventData"] = new JsonObject { ["outputActive"] = actif, ["outputState"] = "OBS_WEBSOCKET_OUTPUT_" + (actif ? "STARTED" : "STOPPED") },
+        } }.ToJsonString());
+    }
+
+    private async Task Repondre(string type, string id, JsonNode? donnees)
+    {
+        lock (Requetes) Requetes.Add(type);
+        if (type is "StartReplayBuffer" or "StopReplayBuffer") await ChangerTampon(type == "StartReplayBuffer");
         JsonObject? rep = type switch
         {
             // OBS nomme ses sorties dans sa langue : seul le type est fiable.
             "GetOutputList" =>
                 new JsonObject { ["outputs"] = new JsonArray(
-                    new JsonObject { ["outputName"] = "adv_stream", ["outputKind"] = "rtmp_output" },
-                    new JsonObject { ["outputName"] = "Tampon de relecture", ["outputKind"] = "replay_buffer" }) },
+                    new JsonObject { ["outputName"] = "adv_stream", ["outputKind"] = "rtmp_output", ["outputActive"] = EnregistrementActif },
+                    new JsonObject { ["outputName"] = "Tampon de relecture", ["outputKind"] = "replay_buffer", ["outputActive"] = TamponActif }) },
             "GetOutputStatus" when (string?)donnees?["outputName"] == "Tampon de relecture" =>
                 new JsonObject { ["outputActive"] = TamponActif, ["outputDuration"] = TamponActif ? (long)DureeSortie.TotalMilliseconds : 0, ["outputBytes"] = OctetsTampon },
+            "StartReplayBuffer" or "StopReplayBuffer" => new JsonObject(),
             "GetRecordDirectory" => new JsonObject { ["recordDirectory"] = "C:\\GeForceVideos" },
             "GetCurrentProgramScene" => new JsonObject { ["currentProgramSceneName"] = "Scène" },
             "GetSourceScreenshot" when (string?)donnees?["sourceName"] == "Scène" && (int?)donnees?["imageWidth"] == 256 =>
@@ -93,7 +108,7 @@ internal sealed class FauxObs : IAsyncDisposable
             : new JsonObject { ["result"] = true, ["code"] = 100 };
         var d = new JsonObject { ["requestType"] = type, ["requestId"] = id, ["requestStatus"] = statut };
         if (rep is not null) d["responseData"] = rep;
-        return Envoyer(new JsonObject { ["op"] = 7, ["d"] = d }.ToJsonString());
+        await Envoyer(new JsonObject { ["op"] = 7, ["d"] = d }.ToJsonString());
     }
 
     public Task Envoyer(string json) =>
