@@ -76,7 +76,8 @@ public sealed class RelanceObs(LiaisonObs liaison, IProcessusObs processus, Acti
 
         // Tampon en marche, OBS demanderait confirmation avant de se fermer.
         await liaison.ArreterTampon(arret);
-        if (!await Attendre(() => liaison.Suivi.Etat != EtatObs.Enregistre, DelaiArretTampon, arret))
+        // Pas l'état affiché : il n'annonce un arrêt qu'après SuiviObs.DelaiRelance.
+        if (!await Attendre(() => !liaison.Suivi.Tampon.Actif, DelaiArretTampon, arret))
             return "le tampon ne s'arrête pas : OBS laissé tel quel";
         if (!processus.PeutRelancer)
         {
