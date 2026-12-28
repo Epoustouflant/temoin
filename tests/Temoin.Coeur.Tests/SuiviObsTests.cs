@@ -45,15 +45,49 @@ public class SuiviObsTests
         Assert.Equal(TimeSpan.FromMinutes(20), suivi.Tampon.EnMemoire(T0));
     }
 
+    private static MessageObs.Evenement Tampon(string etat) => Ev("""
+        {"op":5,"d":{"eventType":"ReplayBufferStateChanged","eventData":{"outputState":"OBS_WEBSOCKET_OUTPUT_ETAT"}}}
+        """.Replace("ETAT", etat));
+
     [Fact]
-    public void Tampon_arrete_par_evenement()
+    public void Tampon_vide_apres_un_clip_repart_de_zero_sans_passer_pour_arrete()
+    {
+        var suivi = new SuiviObs();
+        suivi.Connecte(T0, TimeSpan.FromMinutes(12), TimeSpan.FromMinutes(20), null);
+
+        Assert.True(suivi.Recevoir(Tampon("STOPPED"), T0));
+        Assert.Equal(EtatObs.Enregistre, suivi.Etat);
+        Assert.Equal(TimeSpan.Zero, suivi.Tampon.EnMemoire(T0.AddSeconds(1)));
+
+        Assert.True(suivi.Recevoir(Tampon("STARTED"), T0.AddSeconds(1)));
+        Assert.False(suivi.ConstaterArret(T0.AddSeconds(10)));
+        Assert.Equal(EtatObs.Enregistre, suivi.Etat);
+        Assert.Equal(TimeSpan.FromSeconds(9), suivi.Tampon.EnMemoire(T0.AddSeconds(10)));
+    }
+
+    [Fact]
+    public void Tampon_pas_relance_a_temps_est_arrete()
     {
         var suivi = new SuiviObs();
         suivi.Connecte(T0, TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(20), null);
-        suivi.Recevoir(Ev("""
-            {"op":5,"d":{"eventType":"ReplayBufferStateChanged","eventData":{"outputActive":false,"outputState":"OBS_WEBSOCKET_OUTPUT_STOPPED"}}}
-            """), T0);
+        suivi.Recevoir(Tampon("STOPPED"), T0);
+
+        Assert.False(suivi.ConstaterArret(T0 + SuiviObs.DelaiRelance - TimeSpan.FromMilliseconds(1)));
+        Assert.True(suivi.ConstaterArret(T0 + SuiviObs.DelaiRelance));
         Assert.Equal(EtatObs.TamponArrete, suivi.Etat);
+        Assert.False(suivi.ConstaterArret(T0.AddMinutes(1)));
+    }
+
+    [Fact]
+    public void Obs_ferme_pendant_la_relance_reste_deconnecte()
+    {
+        var suivi = new SuiviObs();
+        suivi.Connecte(T0, TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(20), null);
+        suivi.Recevoir(Tampon("STOPPED"), T0);
+        suivi.Deconnecte();
+
+        Assert.False(suivi.ConstaterArret(T0.AddMinutes(1)));
+        Assert.Equal(EtatObs.Deconnecte, suivi.Etat);
     }
 
     [Fact]

@@ -172,6 +172,27 @@ public class LiaisonObsTests
     }
 
     [Fact]
+    public async Task Tampon_arrete_pour_de_bon_se_dit_sans_autre_evenement()
+    {
+        await using var obs = new FauxObs();
+        var config = new ConfigObs(true, obs.Port, FauxObs.MotDePasse);
+        using var arret = new CancellationTokenSource();
+        var liaison = new LiaisonObs(() => config, a => a());
+        var tache = liaison.Executer(arret.Token);
+
+        await Attendre(() => liaison.Suivi.Etat == EtatObs.Enregistre);
+        await obs.Envoyer("""
+            {"op":5,"d":{"eventType":"ReplayBufferStateChanged","eventData":{"outputActive":false,"outputState":"OBS_WEBSOCKET_OUTPUT_STOPPED"}}}
+            """);
+        await Attendre(() => !liaison.Suivi.Tampon.Actif);
+        Assert.Equal(EtatObs.Enregistre, liaison.Suivi.Etat);
+        await Attendre(() => liaison.Suivi.Etat == EtatObs.TamponArrete);
+
+        arret.Cancel();
+        await tache;
+    }
+
+    [Fact]
     public async Task Clip_enregistre_transmis_avec_son_chemin()
     {
         await using var obs = new FauxObs();

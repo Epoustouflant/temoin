@@ -55,7 +55,8 @@ réapparaît :
   un échec isolé ne compte pas, seulement des échecs qui durent 15 s (revérifiés toutes les 5 s).
   Chaque échec est noté avec son code Windows dans `%APPDATA%\Temoin\serveur.log`.
 - **Images perdues** : l'encodeur ne suit pas (au moins 1 % sur 5 min).
-- **Replay arrêté** : OBS est fermé ou n'enregistre plus.
+- **Replay arrêté** : OBS est fermé, ou n'enregistre plus depuis 3 s (le tampon s'arrête un instant
+  après chaque clip, pour se vider).
 
 ### Placer le témoin où on veut
 
@@ -85,6 +86,11 @@ et range le clip comme ShadowPlay, dans `C:\GeForceVideos\<Jeu>\<Jeu> AAAA.MM.JJ
 Le nom du jeu vient de l'exécutable capté par la source `Jeu` d'OBS, traduit par `obs/jeux.txt`.
 Les deux fichiers vont dans `%APPDATA%\obs-studio\scripts\` ; OBS doit être relancé (ou le script
 rechargé) après une modification.
+
+Une fois le clip rangé, le script vide le tampon (OBS ne sait que l'arrêter et le relancer) : le clip
+suivant ne reprend rien du précédent, et le témoin repart de `0:00`. Ce qui se passe entre l'appui et
+la relance n'est dans aucun clip. Clip raté ou pas rangé : le tampon est gardé. Un second appui
+pendant la sauvegarde ou le vidage est ignoré.
 
 Le script annonce chaque clip à Témoin dans `clip-en-cours.txt`, à côté de lui : `quand` et `jeu`
 dès Alt+F10, puis `source` et `fichier` une fois rangé, ou `erreur` (`tampon arrêté`, `rangement`).
